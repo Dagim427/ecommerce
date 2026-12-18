@@ -121,3 +121,139 @@ export const getOrderById = async (orderId, userId) => {
     items,
   };
 };
+
+// Get all customer orders (admin)
+export const getAllOrders = async () => {
+  const [rows] = await db.execute(
+    `SELECT
+            orders.*,
+            users.name AS customer_name,
+            users.email AS customer_email
+         FROM orders
+         JOIN users ON orders.user_id = users.id
+         ORDER BY orders.created_at DESC`,
+  );
+
+  return rows;
+};
+
+// Get any customer's order (admin)
+export const getAdminOrderById = async (orderId) => {
+  const [orders] = await db.execute(
+    `SELECT
+            orders.*,
+            users.name AS customer_name,
+            users.email AS customer_email
+         FROM orders
+         JOIN users ON orders.user_id = users.id
+         WHERE orders.id = ?`,
+    [orderId],
+  );
+
+  if (orders.length === 0) {
+    return null;
+  }
+
+  const [items] = await db.execute(
+    `SELECT *
+         FROM order_items
+         WHERE order_id = ?`,
+    [orderId],
+  );
+
+  return {
+    ...orders[0],
+    items,
+  };
+};
+
+// Update order status
+export const updateOrderStatus = async (orderId, status) => {
+  const connection = await db.getConnection();
+
+  try {
+    await connection.beginTransaction();
+
+    const [orders] = await connection.execute(
+      `SELECT status
+             FROM orders
+             WHERE id = ?
+             FOR UPDATE`,
+      [orderId],
+    );
+
+    if (orders.length === 0) {
+      await connection.rollback();
+      return "NOT_FOUND";
+    }
+
+    const currentStatus = orders[0].status;
+
+    if (currentStatus === "cancelled") {
+      await connection.rollback();
+      return "ALREADY_CANCELLED";
+    }
+
+    // Restore stock when an order is cancelled
+    if (status === "cancelled") {
+      if (currentStatus !== "pending" && currentStatus !== "processing") {
+        await connection.rollback();
+        return "CANNOT_CANCEL";
+      }
+
+      const [items] = await connection.execute(
+        `SELECT product_id, quantity
+                 FROM order_items
+                 WHERE order_id = ?`,
+        [orderId],
+      );
+
+      for (const item of items) {
+        if (item.product_id !== null) {
+          await connection.execute(
+            `UPDATE products
+                         SET stock = stock + ?
+                         WHERE id = ?`,
+            [item.quantity, item.product_id],
+          );
+        }
+      }
+    }
+
+    await connection.execute(
+      `UPDATE orders
+             SET status = ?
+             WHERE id = ?`,
+      [status, orderId],
+    );
+
+    await connection.commit();
+
+    return "SUCCESS";
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
+  }
+};
+
+// Update payment status
+export const updatePaymentStatus = async (orderId, paymentStatus) => {
+  const [result] = await db.execute(
+    `UPDATE orders
+         SET payment_status = ?
+         WHERE id = ?`,
+    [paymentStatus, orderId],
+  );
+
+  if (result.affectedRows > 0) {
+    return true;
+  }
+
+  const [rows] = await db.execute("SELECT id FROM orders WHERE id = ?", [
+    orderId,
+  ]);
+
+  return rows.length > 0;
+};
