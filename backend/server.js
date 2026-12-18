@@ -4,19 +4,18 @@ import dotenv from "dotenv";
 
 import db from "./config/database.js";
 import authRoutes from "./routes/auth.routes.js";
+import productRoutes from "./routes/product.routes.js";
 
 dotenv.config();
 
 const app = express();
 
-// Middleware
 app.use(cors());
 app.use(express.json());
 
-// Authentication routes
 app.use("/api/auth", authRoutes);
+app.use("/api/products", productRoutes);
 
-// Home route
 app.get("/", (req, res) => {
   res.json({
     message: "E-commerce API is running!",
