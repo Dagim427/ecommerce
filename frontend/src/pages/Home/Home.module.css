@@ -1,0 +1,37 @@
+
+.home {
+    min-height: 70vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 40px 20px;
+    background-color: #f8fafc;
+}
+
+.home h1 {
+    font-size: 42px;
+    color: #1e293b;
+    margin-bottom: 12px;
+}
+
+.home p {
+    color: #64748b;
+    font-size: 18px;
+}
+
+.shopButton {
+    margin-top: 20px;
+    padding: 13px 28px;
+    border: none;
+    border-radius: 6px;
+    background-color: #2563eb;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.shopButton:hover {
+    background-color: #1d4ed8;
+}

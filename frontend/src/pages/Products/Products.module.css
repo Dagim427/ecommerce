@@ -1,0 +1,14 @@
+
+.products {
+    padding: 40px;
+    min-height: 70vh;
+}
+
+.products h1 {
+    margin-bottom: 12px;
+    color: #1e293b;
+}
+
+.products p {
+    color: #64748b;
+}
