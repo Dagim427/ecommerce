@@ -17,6 +17,7 @@
 
 .links {
     display: flex;
+    align-items: center;
     gap: 24px;
 }
 
@@ -30,11 +31,30 @@
     color: #2563eb;
 }
 
-@media (max-width: 600px) {
+.username {
+    color: #334155;
+    font-weight: 600;
+}
+
+.logoutButton {
+    padding: 9px 16px;
+    border: none;
+    border-radius: 6px;
+    background-color: #dc2626;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.logoutButton:hover {
+    background-color: #b91c1c;
+}
+
+@media (max-width: 650px) {
     .navbar {
         padding: 16px;
         flex-direction: column;
-        gap: 16px;
+        gap: 18px;
     }
 
     .links {

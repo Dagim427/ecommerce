@@ -6,6 +6,8 @@ import Home from "./pages/Home/Home";
 import Products from "./pages/Products/Products";
 import Login from "./pages/Login/Login";
 import Register from "./pages/Register/Register";
+import ProtectedRoute from "./components/ProtectedRoute/ProtectedRoute";
+import Cart from "./pages/Cart/Cart";
 
 function App() {
   return (
@@ -17,6 +19,16 @@ function App() {
         <Route path="/products" element={<Products />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+
+        {/* Private pages */}
+        <Route
+          path="/cart"
+          element={
+            <ProtectedRoute>
+              <Cart />
+            </ProtectedRoute>
+          }
+        />
       </Routes>
     </div>
   );

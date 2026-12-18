@@ -1,0 +1,15 @@
+
+.cart {
+    min-height: 70vh;
+    padding: 40px;
+    background-color: #f8fafc;
+}
+
+.cart h1 {
+    margin-bottom: 12px;
+    color: #1e293b;
+}
+
+.cart p {
+    color: #64748b;
+}
