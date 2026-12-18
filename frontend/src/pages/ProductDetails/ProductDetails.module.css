@@ -1,0 +1,138 @@
+
+.detailsPage {
+    min-height: 75vh;
+    padding: 40px;
+    background-color: #f8fafc;
+}
+
+.backLink {
+    display: inline-block;
+    margin-bottom: 28px;
+    color: #2563eb;
+    font-weight: 600;
+}
+
+.productContainer {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 30px;
+    background-color: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+}
+
+.imageContainer {
+    min-height: 350px;
+    background-color: #f1f5f9;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.imageContainer img {
+    width: 100%;
+    height: 100%;
+    min-height: 350px;
+    object-fit: cover;
+}
+
+.noImage {
+    min-height: 350px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #64748b;
+}
+
+.productInfo {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.productInfo h1 {
+    color: #1e293b;
+    font-size: 30px;
+}
+
+.category {
+    color: #2563eb;
+    font-weight: 600;
+}
+
+.description {
+    color: #64748b;
+    line-height: 1.7;
+}
+
+.price {
+    color: #15803d;
+    font-size: 28px;
+}
+
+.stock {
+    color: #64748b;
+}
+
+.productInfo label {
+    font-weight: 600;
+}
+
+.quantityInput {
+    width: 100px;
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+}
+
+.addButton {
+    padding: 13px 24px;
+    border: none;
+    border-radius: 6px;
+    background-color: #2563eb;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.addButton:hover {
+    background-color: #1d4ed8;
+}
+
+.addButton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.success {
+    color: #15803d;
+    background-color: #dcfce7;
+    padding: 12px;
+    border-radius: 6px;
+}
+
+.error {
+    color: #b91c1c;
+    background-color: #fee2e2;
+    padding: 12px;
+    border-radius: 6px;
+}
+
+@media (max-width: 700px) {
+    .detailsPage {
+        padding: 20px 16px;
+    }
+
+    .productContainer {
+        grid-template-columns: 1fr;
+        padding: 18px;
+        gap: 24px;
+    }
+
+    .productInfo h1 {
+        font-size: 24px;
+    }
+}
