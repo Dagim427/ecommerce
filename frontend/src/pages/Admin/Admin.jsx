@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import api from "../../services/api";
 import styles from "./Admin.module.css";
 import AdminCategories from "../../components/AdminCategories/AdminCategories";
+import AdminOrders from "../../components/AdminOrders/AdminOrders";
 
 function Admin() {
   const [products, setProducts] = useState([]);
@@ -294,6 +295,8 @@ function Admin() {
         )}
       </section>
       <AdminCategories />
+      
+      <AdminOrders />
     </main>
   );
 }
