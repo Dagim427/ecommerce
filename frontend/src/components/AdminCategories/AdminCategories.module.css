@@ -1,0 +1,106 @@
+
+.container {
+    margin-top: 30px;
+}
+
+.container h2 {
+    margin-bottom: 20px;
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    background: #f8f8f8;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 25px;
+}
+
+.form label {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-weight: 600;
+}
+
+.form input,
+.form textarea {
+    padding: 11px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font: inherit;
+}
+
+.form textarea {
+    min-height: 80px;
+    resize: vertical;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.actions button {
+    padding: 9px 15px;
+    border: none;
+    border-radius: 5px;
+    background: #1769aa;
+    color: white;
+    cursor: pointer;
+}
+
+.actions .cancelButton {
+    background: #666;
+}
+
+.actions .deleteButton {
+    background: #d93636;
+}
+
+.categoryList {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.category {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 15px;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+}
+
+.category h4 {
+    margin-bottom: 5px;
+}
+
+.category p {
+    color: #666;
+}
+
+.error {
+    background: #ffe5e5;
+    color: #b00020;
+    padding: 12px;
+    border-radius: 5px;
+}
+
+.success {
+    background: #e5f7e9;
+    color: #176b2c;
+    padding: 12px;
+    border-radius: 5px;
+}
+
+@media (max-width: 600px) {
+    .category {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
