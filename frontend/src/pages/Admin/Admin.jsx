@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
 
 import api from "../../services/api";
 import { useToast } from "../../context/ToastContext";
@@ -9,21 +8,9 @@ import AdminCategories from "../../components/AdminCategories/AdminCategories";
 import AdminOrders from "../../components/AdminOrders/AdminOrders";
 
 const tabs = [
-  {
-    id: "products",
-    label: "Products",
-    icon: "M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8",
-  },
-  {
-    id: "categories",
-    label: "Categories",
-    icon: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
-  },
-  {
-    id: "orders",
-    label: "Orders",
-    icon: "M9 3h6v3H9zM7 5H5v16h14V5h-2M9 12h6M9 16h6",
-  },
+  { id: "products", label: "Products" },
+  { id: "categories", label: "Categories" },
+  { id: "orders", label: "Orders" },
 ];
 
 const emptyForm = {
@@ -33,6 +20,9 @@ const emptyForm = {
   stock: "",
   category_id: "",
 };
+
+const getImageUrl = (url) =>
+  url?.startsWith("http") ? url : `http://localhost:5000${url}`;
 
 function StockBadge({ stock }) {
   const amount = Number(stock);
@@ -67,11 +57,16 @@ function Admin() {
   const [query, setQuery] = useState("");
   const [confirmId, setConfirmId] = useState(null);
 
+  // Editing: id of the product we are editing, and its current image
+  const [editingId, setEditingId] = useState(null);
+  const [existingImage, setExistingImage] = useState("");
+
   // Image upload states
   const [selectedImage, setSelectedImage] = useState(null);
   const [imagePreview, setImagePreview] = useState("");
 
   const fileInputRef = useRef(null);
+  const formRef = useRef(null);
 
   // Loading and saving states
   const [loading, setLoading] = useState(true);
@@ -200,13 +195,22 @@ function Admin() {
     setImagePreview(URL.createObjectURL(file));
   };
 
-  // Remove selected image
-  const handleRemoveImage = () => {
+  // Clear the new image that was selected from the computer
+  const clearSelectedImage = () => {
     setSelectedImage(null);
     setImagePreview("");
 
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
+    }
+  };
+
+  // "Remove image" button: first remove the new image, then the old one
+  const handleRemoveImage = () => {
+    if (imagePreview) {
+      clearSelectedImage();
+    } else {
+      setExistingImage("");
     }
   };
 
@@ -229,13 +233,35 @@ function Admin() {
     return response.data.image_url;
   };
 
-  // Reset product form
+  // Reset product form and leave edit mode
   const resetForm = () => {
     setForm(emptyForm);
-    handleRemoveImage();
+    setEditingId(null);
+    setExistingImage("");
+    setFormError("");
+    clearSelectedImage();
   };
 
-  // Add a new product
+  // Start editing a product: fill the form with its information
+  const handleEdit = (product) => {
+    setEditingId(product.id);
+    setExistingImage(product.image_url || "");
+    setConfirmId(null);
+    setFormError("");
+    clearSelectedImage();
+
+    setForm({
+      name: product.name || "",
+      description: product.description || "",
+      price: String(product.price ?? ""),
+      stock: String(product.stock ?? ""),
+      category_id: product.category_id ? String(product.category_id) : "",
+    });
+
+    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  // Add a new product, or save changes of an existing product
   const handleSubmit = async (event) => {
     event.preventDefault();
 
@@ -267,29 +293,34 @@ function Admin() {
     try {
       setSaving(true);
 
-      // Step 1: Upload selected image
+      // Step 1: Upload the new image (if the admin selected one)
       const uploadedImageUrl = await uploadProductImage();
 
-      // Step 2: Prepare product information
+      // Step 2: Prepare product information.
+      // When editing without a new image, keep the old image.
       const productData = {
         name: form.name.trim(),
         description: form.description.trim(),
         price: Number(form.price),
         stock: Number(form.stock),
         category_id: form.category_id ? Number(form.category_id) : null,
-        image_url: uploadedImageUrl,
+        image_url: uploadedImageUrl || existingImage || null,
       };
 
-      // Step 3: Save product in MySQL
-      await api.post("/products", productData);
-
-      showToast("Product added");
+      // Step 3: Save in MySQL
+      if (editingId) {
+        await api.put(`/products/${editingId}`, productData);
+        showToast("Product updated");
+      } else {
+        await api.post("/products", productData);
+        showToast("Product added");
+      }
 
       resetForm();
       await fetchData();
     } catch (err) {
       setFormError(
-        err.response?.data?.message || err.message || "Could not add product.",
+        err.response?.data?.message || err.message || "Could not save product.",
       );
     } finally {
       setSaving(false);
@@ -304,6 +335,10 @@ function Admin() {
       showToast("Product deleted");
       setConfirmId(null);
 
+      if (editingId === productId) {
+        resetForm();
+      }
+
       await fetchData();
     } catch (err) {
       setConfirmId(null);
@@ -313,6 +348,10 @@ function Admin() {
       );
     }
   };
+
+  // The image shown in the form box: new image first, then the old one
+  const shownImage =
+    imagePreview || (existingImage ? getImageUrl(existingImage) : "");
 
   // Loading placeholders
   if (loading) {
@@ -386,8 +425,10 @@ function Admin() {
       {/* ---------- Products ---------- */}
       {tab === "products" && (
         <>
-          <section className={styles.card}>
-            <h2>Add new product</h2>
+          <section className={styles.card} ref={formRef}>
+            <h2>
+              {editingId ? `Edit product #${editingId}` : "Add new product"}
+            </h2>
 
             <form onSubmit={handleSubmit} className={styles.productForm}>
               <div className={styles.formColumn}>
@@ -469,10 +510,10 @@ function Admin() {
                   <label htmlFor="productImage">Product image</label>
 
                   <div className={styles.dropBox}>
-                    {imagePreview ? (
+                    {shownImage ? (
                       <img
-                        src={imagePreview}
-                        alt="Selected product preview"
+                        src={shownImage}
+                        alt="Product preview"
                         className={styles.imagePreview}
                       />
                     ) : (
@@ -488,15 +529,21 @@ function Admin() {
                     onChange={handleImageChange}
                   />
 
-                  <p className={styles.hint}>JPG, PNG or WEBP. Maximum 5 MB.</p>
+                  <p className={styles.hint}>
+                    {editingId
+                      ? "Choose a new image only if you want to change it."
+                      : "JPG, PNG or WEBP. Maximum 5 MB."}
+                  </p>
 
-                  {imagePreview && (
+                  {shownImage && (
                     <button
                       type="button"
                       className={styles.ghostButton}
                       onClick={handleRemoveImage}
                     >
-                      Remove image
+                      {imagePreview && existingImage
+                        ? "Use the old image"
+                        : "Remove image"}
                     </button>
                   )}
                 </div>
@@ -507,13 +554,30 @@ function Admin() {
                   </p>
                 )}
 
-                <button
-                  type="submit"
-                  className={styles.primaryButton}
-                  disabled={saving}
-                >
-                  {saving ? "Saving product..." : "Add product"}
-                </button>
+                <div className={styles.buttonRow}>
+                  <button
+                    type="submit"
+                    className={styles.primaryButton}
+                    disabled={saving}
+                  >
+                    {saving
+                      ? "Saving..."
+                      : editingId
+                        ? "Save changes"
+                        : "Add product"}
+                  </button>
+
+                  {editingId && (
+                    <button
+                      type="button"
+                      className={styles.ghostButton}
+                      onClick={resetForm}
+                      disabled={saving}
+                    >
+                      Cancel
+                    </button>
+                  )}
+                </div>
               </div>
             </form>
           </section>
@@ -552,16 +616,17 @@ function Admin() {
 
                   <tbody>
                     {filteredProducts.map((product) => (
-                      <tr key={product.id}>
+                      <tr
+                        key={product.id}
+                        className={
+                          editingId === product.id ? styles.rowEditing : ""
+                        }
+                      >
                         <td data-label="Product">
                           <div className={styles.productCell}>
                             {product.image_url ? (
                               <img
-                                src={
-                                  product.image_url?.startsWith("http")
-                                    ? product.image_url
-                                    : `http://localhost:5000${product.image_url}`
-                                }
+                                src={getImageUrl(product.image_url)}
                                 alt=""
                                 className={styles.productImage}
                               />
@@ -611,13 +676,23 @@ function Admin() {
                               </button>
                             </div>
                           ) : (
-                            <button
-                              type="button"
-                              className={styles.dangerLink}
-                              onClick={() => setConfirmId(product.id)}
-                            >
-                              Delete
-                            </button>
+                            <div className={styles.buttonRow}>
+                              <button
+                                type="button"
+                                className={styles.ghostButton}
+                                onClick={() => handleEdit(product)}
+                              >
+                                Edit
+                              </button>
+
+                              <button
+                                type="button"
+                                className={styles.dangerLink}
+                                onClick={() => setConfirmId(product.id)}
+                              >
+                                Delete
+                              </button>
+                            </div>
                           )}
                         </td>
                       </tr>

@@ -480,7 +480,9 @@
         background-position: -200% 0;
     }
 }
-
+.rowEditing td {
+    background: var(--primary-soft);
+}
 
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {
