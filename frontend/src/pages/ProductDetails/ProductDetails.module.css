@@ -1,105 +1,107 @@
 
-.detailsPage {
-    min-height: 75vh;
-    padding: 40px;
-    background-color: #f8fafc;
+.container {
+    width: 90%;
+    max-width: 1150px;
+    margin: 40px auto;
 }
 
-.backLink {
-    display: inline-block;
-    margin-bottom: 28px;
-    color: #2563eb;
-    font-weight: 600;
-}
-
-.productContainer {
+.product {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 40px;
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 30px;
-    background-color: white;
-    border: 1px solid #e5e7eb;
-    border-radius: 12px;
+    gap: 45px;
+    align-items: start;
+    margin-bottom: 50px;
 }
 
 .imageContainer {
-    min-height: 350px;
-    background-color: #f1f5f9;
-    border-radius: 8px;
+    width: 100%;
+    height: 420px;
+    background: #f5f5f5;
+    border-radius: 10px;
     overflow: hidden;
 }
 
 .imageContainer img {
     width: 100%;
     height: 100%;
-    min-height: 350px;
-    object-fit: cover;
+    object-fit: contain;
 }
 
 .noImage {
-    min-height: 350px;
+    height: 100%;
     display: flex;
     justify-content: center;
     align-items: center;
-    color: #64748b;
+    color: #777;
 }
 
-.productInfo {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
-}
-
-.productInfo h1 {
-    color: #1e293b;
+.details h1 {
     font-size: 30px;
+    margin: 10px 0;
 }
 
 .category {
-    color: #2563eb;
+    color: #1769aa;
     font-weight: 600;
-}
-
-.description {
-    color: #64748b;
-    line-height: 1.7;
 }
 
 .price {
-    color: #15803d;
-    font-size: 28px;
+    font-size: 27px;
+    font-weight: 700;
+    margin: 18px 0;
 }
 
-.stock {
-    color: #64748b;
+.description {
+    line-height: 1.7;
+    color: #555;
+    margin-bottom: 20px;
 }
 
-.productInfo label {
+.inStock {
+    color: #16833c;
     font-weight: 600;
 }
 
-.quantityInput {
-    width: 100px;
-    padding: 10px;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
+.outOfStock {
+    color: #d93636;
+    font-weight: 600;
 }
 
-.addButton {
-    padding: 13px 24px;
-    border: none;
-    border-radius: 6px;
-    background-color: #2563eb;
-    color: white;
-    font-weight: 600;
+.quantity {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: 25px 0 12px;
+}
+
+.quantity button {
+    width: 35px;
+    height: 35px;
+    border: 1px solid #ccc;
+    background: white;
+    border-radius: 5px;
     cursor: pointer;
 }
 
-.addButton:hover {
-    background-color: #1d4ed8;
+.quantity button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.subtotal {
+    font-weight: 600;
+    margin-bottom: 18px;
+}
+
+.addButton {
+    width: 100%;
+    padding: 14px;
+    background: #1769aa;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
 }
 
 .addButton:disabled {
@@ -107,32 +109,43 @@
     cursor: not-allowed;
 }
 
-.success {
-    color: #15803d;
-    background-color: #dcfce7;
-    padding: 12px;
-    border-radius: 6px;
-}
-
 .error {
-    color: #b91c1c;
-    background-color: #fee2e2;
+    color: #b00020;
+    background: #ffe5e5;
     padding: 12px;
-    border-radius: 6px;
+    margin-top: 15px;
+    border-radius: 5px;
 }
 
-@media (max-width: 700px) {
-    .detailsPage {
-        padding: 20px 16px;
-    }
+.success {
+    color: #176b2c;
+    background: #e5f7e9;
+    padding: 12px;
+    margin-top: 15px;
+    border-radius: 5px;
+}
 
-    .productContainer {
+@media (max-width: 750px) {
+    .product {
         grid-template-columns: 1fr;
-        padding: 18px;
-        gap: 24px;
+        gap: 25px;
     }
 
-    .productInfo h1 {
+    .imageContainer {
+        height: 300px;
+    }
+
+    .details h1 {
         font-size: 24px;
+    }
+}
+
+@media (max-width: 450px) {
+    .container {
+        width: 95%;
+    }
+
+    .imageContainer {
+        height: 250px;
     }
 }

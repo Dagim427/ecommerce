@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
-import ProductReviews from "../ProductReviews/ProductReviews";
+import { useNavigate, useParams } from "react-router-dom";
 
 import api from "../../services/api";
 import { useAuth } from "../../context/AuthContext";
+import ProductReviews from "../../components/ProductReviews/ProductReviews";
 
 import styles from "./ProductDetails.module.css";
 
@@ -20,8 +20,9 @@ function ProductDetails() {
   const [adding, setAdding] = useState(false);
 
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
+  const [success, setSuccess] = useState("");
 
+  // Load product information.
   useEffect(() => {
     const fetchProduct = async () => {
       try {
@@ -30,11 +31,20 @@ function ProductDetails() {
 
         const response = await api.get(`/products/${id}`);
 
-        const productData = response.data.product || response.data;
+        const data = response.data.product || response.data;
 
-        setProduct(productData);
+        if (!data || !data.id) {
+          throw new Error("Product not found.");
+        }
+
+        setProduct(data);
+        setQuantity(1);
       } catch (err) {
-        setError(err.response?.data?.message || "Could not load this product.");
+        setError(
+          err.response?.data?.message ||
+            err.message ||
+            "Could not load product.",
+        );
       } finally {
         setLoading(false);
       }
@@ -43,14 +53,17 @@ function ProductDetails() {
     fetchProduct();
   }, [id]);
 
-  const handleQuantityChange = (e) => {
-    const value = Number(e.target.value);
-
-    if (Number.isInteger(value) && value >= 1 && value <= product.stock) {
-      setQuantity(value);
-    }
+  // Increase quantity.
+  const increaseQuantity = () => {
+    setQuantity((previous) => Math.min(previous + 1, Number(product.stock)));
   };
 
+  // Decrease quantity.
+  const decreaseQuantity = () => {
+    setQuantity((previous) => Math.max(previous - 1, 1));
+  };
+
+  // Add product to shopping cart.
   const handleAddToCart = async () => {
     if (!isAuthenticated) {
       navigate("/login");
@@ -60,14 +73,14 @@ function ProductDetails() {
     try {
       setAdding(true);
       setError("");
-      setMessage("");
+      setSuccess("");
 
       await api.post("/cart", {
         product_id: product.id,
         quantity,
       });
 
-      setMessage("Product added to your cart successfully!");
+      setSuccess("Product added to your cart!");
     } catch (err) {
       setError(err.response?.data?.message || "Could not add product to cart.");
     } finally {
@@ -77,7 +90,7 @@ function ProductDetails() {
 
   if (loading) {
     return (
-      <main className={styles.detailsPage}>
+      <main className={styles.container}>
         <p>Loading product...</p>
       </main>
     );
@@ -85,82 +98,88 @@ function ProductDetails() {
 
   if (error && !product) {
     return (
-      <main className={styles.detailsPage}>
+      <main className={styles.container}>
         <p className={styles.error}>{error}</p>
-        <Link to="/products">Back to Products</Link>
       </main>
     );
   }
 
-  if (!product) {
-    return null;
-  }
+  const stock = Number(product.stock);
+  const available = stock > 0;
 
   return (
-    <main className={styles.detailsPage}>
-      <Link to="/products" className={styles.backLink}>
-        ← Back to Products
-      </Link>
-
-      <section className={styles.productContainer}>
+    <main className={styles.container}>
+      <section className={styles.product}>
         <div className={styles.imageContainer}>
           {product.image_url ? (
             <img src={product.image_url} alt={product.name} />
           ) : (
-            <div className={styles.noImage}>No image available</div>
+            <div className={styles.noImage}>No Product Image</div>
           )}
         </div>
 
-        <div className={styles.productInfo}>
+        <div className={styles.details}>
+          <p className={styles.category}>
+            {product.category_name || "Uncategorized"}
+          </p>
+
           <h1>{product.name}</h1>
 
-          {product.category_name && (
-            <p className={styles.category}>{product.category_name}</p>
-          )}
+          <p className={styles.price}>{Number(product.price).toFixed(2)}</p>
 
           <p className={styles.description}>
             {product.description || "No description available."}
           </p>
 
-          <h2 className={styles.price}>
-            {Number(product.price).toLocaleString()} ETB
-          </h2>
-
-          <p className={styles.stock}>
-            {product.stock > 0
-              ? `${product.stock} items available`
-              : "Out of stock"}
+          <p className={available ? styles.inStock : styles.outOfStock}>
+            {available ? `In Stock: ${stock}` : "Out of Stock"}
           </p>
 
-          {product.stock > 0 && (
+          {available && (
             <>
-              <label htmlFor="quantity">Quantity</label>
+              <div className={styles.quantity}>
+                <span>Quantity:</span>
 
-              <input
-                id="quantity"
-                type="number"
-                min="1"
-                max={product.stock}
-                value={quantity}
-                onChange={handleQuantityChange}
-                className={styles.quantityInput}
-              />
+                <button
+                  type="button"
+                  onClick={decreaseQuantity}
+                  disabled={quantity <= 1}
+                >
+                  −
+                </button>
+
+                <span>{quantity}</span>
+
+                <button
+                  type="button"
+                  onClick={increaseQuantity}
+                  disabled={quantity >= stock}
+                >
+                  +
+                </button>
+              </div>
+
+              <p className={styles.subtotal}>
+                Subtotal: {(Number(product.price) * quantity).toFixed(2)}
+              </p>
 
               <button
+                type="button"
+                className={styles.addButton}
                 onClick={handleAddToCart}
                 disabled={adding}
-                className={styles.addButton}
               >
                 {adding ? "Adding..." : "Add to Cart"}
               </button>
             </>
           )}
 
-          {message && <p className={styles.success}>{message}</p>}
-
           {error && <p className={styles.error}>{error}</p>}
+
+          {success && <p className={styles.success}>{success}</p>}
         </div>
       </section>
+
       <ProductReviews productId={product.id} />
     </main>
   );
