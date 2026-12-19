@@ -25,7 +25,7 @@ function FeaturedProducts() {
         }
 
         // Show the first four products as featured products.
-        setProducts(data.slice(0, 4));
+        setProducts(data.slice(0, 5));
       } catch (err) {
         setError(
           err.response?.data?.message ||
@@ -53,7 +53,7 @@ function FeaturedProducts() {
 
       {loading ? (
         <div className={styles.grid} aria-busy="true">
-          {Array.from({ length: 4 }).map((_, index) => (
+          {Array.from({ length: 5}).map((_, index) => (
             <div key={index} className={styles.skeleton} />
           ))}
         </div>
