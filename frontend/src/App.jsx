@@ -12,6 +12,7 @@ import ProductDetails from "./pages/ProductDetails/ProductDetails";
 import Checkout from "./pages/Checkout/Checkout";
 import Orders from "./pages/Orders/Orders";
 import Admin from "./pages/Admin/Admin";
+import Footer from "./components/Footer/Footer";
 
 function App() {
   return (
@@ -59,6 +60,7 @@ function App() {
           }
         />
       </Routes>
+      <Footer />
     </div>
   );
 }

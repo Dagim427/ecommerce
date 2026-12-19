@@ -1,65 +1,131 @@
 
+.header {
+    background: #102b46;
+    color: white;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
 .navbar {
+    width: 92%;
+    max-width: 1250px;
+    min-height: 70px;
+    margin: auto;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 18px 40px;
-    background-color: #ffffff;
-    border-bottom: 1px solid #e5e7eb;
 }
 
 .logo {
-    color: #2563eb;
-    font-size: 24px;
-    font-weight: 700;
+    color: white;
     text-decoration: none;
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
 }
 
-.links {
+.navLinks {
     display: flex;
     align-items: center;
-    gap: 24px;
+    gap: 23px;
 }
 
-.links a {
-    color: #333333;
+.navLinks > a {
+    color: #e6edf5;
     text-decoration: none;
+    font-size: 15px;
     font-weight: 500;
 }
 
-.links a:hover {
-    color: #2563eb;
+.navLinks > a:hover,
+.navLinks > a.active {
+    color: #8dc9ff;
 }
 
-.username {
-    color: #334155;
-    font-weight: 600;
+.account,
+.authLinks {
+    display: flex;
+    align-items: center;
+    gap: 12px;
 }
 
-.logoutButton {
-    padding: 9px 16px;
+.account span {
+    font-size: 14px;
+}
+
+.account button,
+.registerButton {
     border: none;
-    border-radius: 6px;
-    background-color: #dc2626;
-    color: white;
+    border-radius: 5px;
+    padding: 9px 14px;
+    background: #ffffff;
+    color: #102b46;
     font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.account button:hover,
+.registerButton:hover {
+    background: #dceeff;
+}
+
+.authLinks a {
+    color: white;
+    text-decoration: none;
+}
+
+.authLinks .registerButton {
+    color: #102b46;
+}
+
+.menuButton {
+    display: none;
+    background: transparent;
+    color: white;
+    border: none;
+    font-size: 27px;
     cursor: pointer;
 }
 
-.logoutButton:hover {
-    background-color: #b91c1c;
-}
-
-@media (max-width: 650px) {
+@media (max-width: 800px) {
     .navbar {
-        padding: 16px;
-        flex-direction: column;
-        gap: 18px;
+        min-height: 65px;
+        position: relative;
     }
 
-    .links {
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 14px;
+    .menuButton {
+        display: block;
+    }
+
+    .navLinks {
+        display: none;
+        position: absolute;
+        top: 65px;
+        left: -4.35%;
+        width: 108.7%;
+        padding: 20px;
+        background: #102b46;
+        align-items: stretch;
+        flex-direction: column;
+        gap: 18px;
+        box-shadow: 0 5px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .navLinks.open {
+        display: flex;
+    }
+
+    .account,
+    .authLinks {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .account button,
+    .registerButton {
+        display: inline-block;
     }
 }

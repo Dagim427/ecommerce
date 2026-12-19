@@ -1,49 +1,103 @@
-import { Link, useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../context/AuthContext";
+
 import styles from "./Navbar.module.css";
 
 function Navbar() {
+  const { user, isAuthenticated, logout } = useAuth();
+
+  const [menuOpen, setMenuOpen] = useState(false);
+
   const navigate = useNavigate();
 
-  const { user, isAuthenticated, logout } = useAuth();
+  const closeMenu = () => {
+    setMenuOpen(false);
+  };
 
   const handleLogout = () => {
     logout();
+    closeMenu();
     navigate("/login");
   };
 
+  const getLinkClass = ({ isActive }) => (isActive ? styles.active : "");
+
   return (
-    <nav className={styles.navbar}>
-      <Link to="/" className={styles.logo}>
-        MyStore
-      </Link>
+    <header className={styles.header}>
+      <nav className={styles.navbar}>
+        <Link to="/" className={styles.logo} onClick={closeMenu}>
+          MyStore
+        </Link>
 
-      <div className={styles.links}>
-        <Link to="/">Home</Link>
+        <button
+          type="button"
+          className={styles.menuButton}
+          onClick={() => setMenuOpen((open) => !open)}
+          aria-label="Toggle navigation menu"
+          aria-expanded={menuOpen}
+        >
+          {menuOpen ? "✕" : "☰"}
+        </button>
 
-        <Link to="/products">Products</Link>
+        <div className={`${styles.navLinks} ${menuOpen ? styles.open : ""}`}>
+          <NavLink to="/" className={getLinkClass} onClick={closeMenu}>
+            Home
+          </NavLink>
 
-        {isAuthenticated && <Link to="/cart">Cart</Link>}
+          <NavLink to="/products" className={getLinkClass} onClick={closeMenu}>
+            Products
+          </NavLink>
 
-        {isAuthenticated ? (
-          <>
-            <span className={styles.username}>Hello, {user.name}</span>
+          {isAuthenticated && (
+            <>
+              <NavLink to="/cart" className={getLinkClass} onClick={closeMenu}>
+                Cart
+              </NavLink>
 
-            <button onClick={handleLogout} className={styles.logoutButton}>
-              Logout
-            </button>
-          </>
-        ) : (
-          <>
-            <Link to="/login">Login</Link>
+              <NavLink
+                to="/orders"
+                className={getLinkClass}
+                onClick={closeMenu}
+              >
+                My Orders
+              </NavLink>
+            </>
+          )}
 
-            <Link to="/register">Register</Link>
-          </>
-        )}
-        {user?.role === "admin" && <Link to="/admin">Admin Dashboard</Link>}
-      </div>
-    </nav>
+          {user?.role === "admin" && (
+            <NavLink to="/admin" className={getLinkClass} onClick={closeMenu}>
+              Admin
+            </NavLink>
+          )}
+
+          {isAuthenticated ? (
+            <div className={styles.account}>
+              <span>Hello, {user?.name || "Customer"}</span>
+
+              <button type="button" onClick={handleLogout}>
+                Logout
+              </button>
+            </div>
+          ) : (
+            <div className={styles.authLinks}>
+              <Link to="/login" onClick={closeMenu}>
+                Login
+              </Link>
+
+              <Link
+                to="/register"
+                className={styles.registerButton}
+                onClick={closeMenu}
+              >
+                Register
+              </Link>
+            </div>
+          )}
+        </div>
+      </nav>
+    </header>
   );
 }
 
