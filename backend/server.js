@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
+import path from "path";
 
 import db from "./config/database.js";
 import authRoutes from "./routes/auth.routes.js";
@@ -14,9 +15,11 @@ import reviewRoutes from "./routes/review.routes.js";
 dotenv.config();
 
 const app = express();
+app.use("/uploads", express.static(path.resolve("uploads")));
 
 app.use(cors());
 app.use(express.json());
+
 
 app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);

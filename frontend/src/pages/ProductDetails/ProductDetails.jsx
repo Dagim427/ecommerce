@@ -112,7 +112,14 @@ function ProductDetails() {
       <section className={styles.product}>
         <div className={styles.imageContainer}>
           {product.image_url ? (
-            <img src={product.image_url} alt={product.name} />
+            <img
+              src={
+                product.image_url?.startsWith("http")
+                  ? product.image_url
+                  : `http://localhost:5000${product.image_url}`
+              }
+              alt={product.name}
+            />
           ) : (
             <div className={styles.noImage}>No Product Image</div>
           )}

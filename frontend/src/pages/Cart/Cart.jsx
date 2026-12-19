@@ -115,7 +115,14 @@ function Cart() {
                 <article key={item.product_id} className={styles.cartItem}>
                   <div className={styles.imageContainer}>
                     {item.image_url ? (
-                      <img src={item.image_url} alt={item.name} />
+                      <img
+                        src={
+                          item.image_url?.startsWith("http")
+                            ? item.image_url
+                            : `http://localhost:5000${item.image_url}`
+                        }
+                        alt={item.name}
+                      />
                     ) : (
                       <span>No image</span>
                     )}

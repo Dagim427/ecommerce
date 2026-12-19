@@ -222,3 +222,18 @@ export const removeProduct = async (req, res) => {
     });
   }
 };
+
+export const uploadProductImage = (req, res) => {
+  if (!req.file) {
+    return res.status(400).json({
+      message: "Please select an image to upload.",
+    });
+  }
+
+  const imageUrl = `/uploads/products/${req.file.filename}`;
+
+  return res.status(201).json({
+    message: "Product image uploaded successfully!",
+    image_url: imageUrl,
+  });
+};
