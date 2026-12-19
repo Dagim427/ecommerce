@@ -1,14 +1,20 @@
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+
 import api from "../../services/api";
 import ProductCard from "../../components/ProductCard/ProductCard";
 import styles from "./Products.module.css";
 
 function Products() {
+  const [searchParams] = useSearchParams();
+
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
 
   const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("");
+
+  const [category, setCategory] = useState(searchParams.get("category") || "");
+
   const [sort, setSort] = useState("");
 
   const [loading, setLoading] = useState(true);
