@@ -1,22 +1,24 @@
 import { useEffect, useState } from "react";
+
 import api from "../../services/api";
-import styles from "./AdminCategories.module.css";
+import { useToast } from "../../context/ToastContext";
+import styles from "../../pages/Admin/Admin.module.css";
 
 function AdminCategories() {
+  const { showToast } = useToast();
+
   const [categories, setCategories] = useState([]);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [editingId, setEditingId] = useState(null);
+  const [confirmId, setConfirmId] = useState(null);
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
 
   const fetchCategories = async () => {
     try {
-      setError("");
-
       const response = await api.get("/categories");
 
       const data = Array.isArray(response.data)
@@ -53,7 +55,6 @@ function AdminCategories() {
     event.preventDefault();
 
     setError("");
-    setSuccess("");
 
     if (!name.trim()) {
       setError("Category name is required.");
@@ -70,12 +71,10 @@ function AdminCategories() {
 
       if (editingId) {
         await api.put(`/categories/${editingId}`, categoryData);
-
-        setSuccess("Category updated successfully!");
+        showToast("Category updated");
       } else {
         await api.post("/categories", categoryData);
-
-        setSuccess("Category created successfully!");
+        showToast("Category added");
       }
 
       resetForm();
@@ -91,25 +90,15 @@ function AdminCategories() {
     setEditingId(category.id);
     setName(category.name);
     setDescription(category.description || "");
-
     setError("");
-    setSuccess("");
   };
 
   const handleDelete = async (categoryId) => {
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this category?",
-    );
-
-    if (!confirmed) return;
-
-    setError("");
-    setSuccess("");
-
     try {
       await api.delete(`/categories/${categoryId}`);
 
-      setSuccess("Category deleted successfully!");
+      showToast("Category deleted");
+      setConfirmId(null);
 
       if (editingId === categoryId) {
         resetForm();
@@ -117,94 +106,135 @@ function AdminCategories() {
 
       await fetchCategories();
     } catch (err) {
-      setError(err.response?.data?.message || "Could not delete category.");
+      setConfirmId(null);
+      showToast(
+        err.response?.data?.message || "Could not delete category.",
+        "error",
+      );
     }
   };
 
   return (
-    <section className={styles.container}>
-      <h2>Manage Categories</h2>
+    <div className={styles.twoColumns}>
+      <section className={styles.card}>
+        <h2>{editingId ? "Edit category" : "Add category"}</h2>
 
-      {error && <p className={styles.error}>{error}</p>}
-
-      {success && <p className={styles.success}>{success}</p>}
-
-      <form onSubmit={handleSubmit} className={styles.form}>
-        <h3>{editingId ? "Edit Category" : "Add Category"}</h3>
-
-        <label>
-          Category Name
-          <input
-            type="text"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            maxLength="100"
-            required
-          />
-        </label>
-
-        <label>
-          Description
-          <textarea
-            value={description}
-            onChange={(event) => setDescription(event.target.value)}
-          />
-        </label>
-
-        <div className={styles.actions}>
-          <button type="submit" disabled={saving}>
-            {saving
-              ? "Saving..."
-              : editingId
-                ? "Update Category"
-                : "Add Category"}
-          </button>
-
-          {editingId && (
-            <button
-              type="button"
-              className={styles.cancelButton}
-              onClick={resetForm}
-            >
-              Cancel
-            </button>
+        <form onSubmit={handleSubmit} className={styles.stackForm}>
+          {error && (
+            <p className={styles.error} role="alert">
+              {error}
+            </p>
           )}
-        </div>
-      </form>
 
-      <div className={styles.categoryList}>
-        <h3>All Categories</h3>
+          <div className={styles.field}>
+            <label htmlFor="categoryName">Category name</label>
+            <input
+              id="categoryName"
+              type="text"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              maxLength="100"
+              required
+            />
+          </div>
+
+          <div className={styles.field}>
+            <label htmlFor="categoryDescription">Description</label>
+            <textarea
+              id="categoryDescription"
+              rows="3"
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+            />
+          </div>
+
+          <div className={styles.buttonRow}>
+            <button
+              type="submit"
+              className={styles.primaryButton}
+              disabled={saving}
+            >
+              {saving
+                ? "Saving..."
+                : editingId
+                  ? "Update category"
+                  : "Add category"}
+            </button>
+
+            {editingId && (
+              <button
+                type="button"
+                className={styles.ghostButton}
+                onClick={resetForm}
+              >
+                Cancel
+              </button>
+            )}
+          </div>
+        </form>
+      </section>
+
+      <section className={styles.card}>
+        <h2>All categories ({categories.length})</h2>
 
         {loading ? (
-          <p>Loading categories...</p>
+          <div className={`${styles.skeleton} ${styles.skeletonPanel}`} />
         ) : categories.length === 0 ? (
-          <p>No categories found.</p>
+          <p className={styles.empty}>No categories yet.</p>
         ) : (
-          categories.map((category) => (
-            <article key={category.id} className={styles.category}>
-              <div>
-                <h4>{category.name}</h4>
-                <p>{category.description || "No description"}</p>
-              </div>
+          <ul className={styles.list}>
+            {categories.map((category) => (
+              <li key={category.id} className={styles.listItem}>
+                <div>
+                  <strong>{category.name}</strong>
+                  <small>{category.description || "No description"}</small>
+                </div>
 
-              <div className={styles.actions}>
-                <button type="button" onClick={() => handleEdit(category)}>
-                  Edit
-                </button>
+                {confirmId === category.id ? (
+                  <div className={styles.confirm}>
+                    <span>Delete?</span>
 
-                <button
-                  type="button"
-                  className={styles.deleteButton}
-                  onClick={() => handleDelete(category.id)}
-                >
-                  Delete
-                </button>
-              </div>
-            </article>
-          ))
+                    <button
+                      type="button"
+                      className={styles.dangerButton}
+                      onClick={() => handleDelete(category.id)}
+                    >
+                      Yes
+                    </button>
+
+                    <button
+                      type="button"
+                      className={styles.ghostButton}
+                      onClick={() => setConfirmId(null)}
+                    >
+                      No
+                    </button>
+                  </div>
+                ) : (
+                  <div className={styles.buttonRow}>
+                    <button
+                      type="button"
+                      className={styles.ghostButton}
+                      onClick={() => handleEdit(category)}
+                    >
+                      Edit
+                    </button>
+
+                    <button
+                      type="button"
+                      className={styles.dangerLink}
+                      onClick={() => setConfirmId(category.id)}
+                    >
+                      Delete
+                    </button>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
         )}
-      </div>
-    </section>
+      </section>
+    </div>
   );
 }
 

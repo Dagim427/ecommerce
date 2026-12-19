@@ -1,6 +1,5 @@
-
 .header {
-    background: #102b46;
+    background: var(--primary-dark);
     color: white;
     position: sticky;
     top: 0;
@@ -14,28 +13,68 @@
     min-height: 70px;
     margin: auto;
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    gap: 24px;
 }
 
 .logo {
     color: white;
-    text-decoration: none;
-    font-size: 25px;
+    font-size: 1.5rem;
     font-weight: 800;
-    letter-spacing: 0.5px;
+    letter-spacing: -0.5px;
 }
 
-.navLinks {
+/* Search */
+.search {
+    flex: 1;
+    max-width: 460px;
+    display: flex;
+    background: white;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+}
+
+.search input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    padding: 10px 14px;
+    color: var(--text);
+    background: transparent;
+}
+
+.search input:focus-visible {
+    outline: none;
+}
+
+.search:focus-within {
+    outline: 3px solid var(--accent);
+}
+
+.search button {
+    border: none;
+    padding: 0 14px;
+    background: var(--accent);
+    color: var(--primary-dark);
     display: flex;
     align-items: center;
-    gap: 23px;
+}
+
+.search button:hover {
+    background: var(--accent-dark);
+}
+
+/* Links */
+.navLinks {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 22px;
 }
 
 .navLinks > a {
     color: #e6edf5;
-    text-decoration: none;
-    font-size: 15px;
+    font-size: 0.95rem;
     font-weight: 500;
 }
 
@@ -52,19 +91,17 @@
 }
 
 .account span {
-    font-size: 14px;
+    font-size: var(--fs-sm);
 }
 
 .account button,
 .registerButton {
     border: none;
-    border-radius: 5px;
+    border-radius: var(--radius-sm);
     padding: 9px 14px;
     background: #ffffff;
-    color: #102b46;
+    color: var(--primary-dark);
     font-weight: 600;
-    cursor: pointer;
-    text-decoration: none;
 }
 
 .account button:hover,
@@ -74,44 +111,103 @@
 
 .authLinks a {
     color: white;
-    text-decoration: none;
 }
 
 .authLinks .registerButton {
-    color: #102b46;
+    color: var(--primary-dark);
+}
+
+/* Cart icon + badge */
+.actions {
+    order: 3;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.navLinks {
+    order: 2;
+}
+
+.cartLink {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    color: white;
+}
+
+.cartLink:hover {
+    color: #8dc9ff;
+}
+
+.badge {
+    position: absolute;
+    top: 2px;
+    right: 0;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 10px;
+    background: var(--accent);
+    color: var(--primary-dark);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 20px;
+    text-align: center;
 }
 
 .menuButton {
     display: none;
+    width: 44px;
+    height: 44px;
     background: transparent;
     color: white;
     border: none;
-    font-size: 27px;
-    cursor: pointer;
+    font-size: 1.6rem;
 }
 
+/* Mobile */
 @media (max-width: 800px) {
     .navbar {
-        min-height: 65px;
+        flex-wrap: wrap;
+        gap: 10px 12px;
+        padding: 10px 0;
         position: relative;
     }
 
+    .logo {
+        order: 1;
+        margin-right: auto;
+    }
+
+    .actions {
+        order: 2;
+    }
+
+    .search {
+        order: 3;
+        flex: 1 0 100%;
+        max-width: none;
+    }
+
     .menuButton {
-        display: block;
+        display: flex;
+        align-items: center;
+        justify-content: center;
     }
 
     .navLinks {
+        order: 4;
         display: none;
-        position: absolute;
-        top: 65px;
-        left: -4.35%;
-        width: 108.7%;
-        padding: 20px;
-        background: #102b46;
+        flex: 1 0 100%;
+        margin-left: 0;
+        padding: 16px 0 6px;
         align-items: stretch;
         flex-direction: column;
-        gap: 18px;
-        box-shadow: 0 5px 8px rgba(0, 0, 0, 0.15);
+        gap: 16px;
     }
 
     .navLinks.open {
@@ -122,10 +218,5 @@
     .authLinks {
         align-items: flex-start;
         flex-direction: column;
-    }
-
-    .account button,
-    .registerButton {
-        display: inline-block;
     }
 }

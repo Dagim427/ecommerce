@@ -1,32 +1,42 @@
 import { Link } from "react-router-dom";
+
+import { useAuth } from "../../context/AuthContext";
 import styles from "./Footer.module.css";
 
 function Footer() {
+  const { isAuthenticated } = useAuth();
+
   return (
     <footer className={styles.footer}>
       <div className={styles.footerContent}>
         <div className={styles.about}>
           <h2>MyStore</h2>
           <p>
-            Your online shopping destination. Discover products and enjoy a
-            simple shopping experience.
+            Your online store. Find products, add them to your cart, and order
+            in a few simple steps.
           </p>
         </div>
 
-        <div className={styles.links}>
-          <h3>Quick Links</h3>
+        <nav className={styles.links} aria-label="Shop">
+          <h3>Shop</h3>
 
           <Link to="/">Home</Link>
-          <Link to="/products">Products</Link>
-          <Link to="/login">Login</Link>
-          <Link to="/register">Register</Link>
-        </div>
+          <Link to="/products">All products</Link>
+          <Link to="/cart">My cart</Link>
+        </nav>
 
-        <div className={styles.contact}>
-          <h3>Customer Support</h3>
-          <p>Questions about your order?</p>
-          <Link to="/orders">View My Orders</Link>
-        </div>
+        <nav className={styles.links} aria-label="Account">
+          <h3>Account</h3>
+
+          {isAuthenticated ? (
+            <Link to="/orders">My orders</Link>
+          ) : (
+            <>
+              <Link to="/login">Log in</Link>
+              <Link to="/register">Create an account</Link>
+            </>
+          )}
+        </nav>
       </div>
 
       <div className={styles.bottom}>

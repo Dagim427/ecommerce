@@ -1,8 +1,31 @@
 import { useCallback, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import api from "../../services/api";
+import { useCart } from "../../context/CartContext";
+import { useToast } from "../../context/ToastContext";
 import styles from "./Cart.module.css";
+
+const getImageUrl = (url) =>
+  url?.startsWith("http") ? url : `http://localhost:5000${url}`;
+
+function TrashIcon() {
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5" />
+    </svg>
+  );
+}
 
 function Cart() {
   const [items, setItems] = useState([]);
@@ -14,6 +37,8 @@ function Cart() {
   const [removingId, setRemovingId] = useState(null);
 
   const navigate = useNavigate();
+  const { refreshCart } = useCart();
+  const { showToast } = useToast();
 
   // Get cart items from the backend.
   const fetchCart = useCallback(async () => {
@@ -47,16 +72,17 @@ function Cart() {
 
     try {
       setUpdatingId(productId);
-      setError("");
 
       await api.put(`/cart/${productId}`, {
         quantity: clampedQuantity,
       });
 
       await fetchCart();
+      await refreshCart();
     } catch (err) {
-      setError(
+      showToast(
         err.response?.data?.message || "Could not update product quantity.",
+        "error",
       );
     } finally {
       setUpdatingId(null);
@@ -64,43 +90,86 @@ function Cart() {
   };
 
   // Remove a product from the cart.
-  const handleRemove = async (productId) => {
+  const handleRemove = async (productId, name) => {
     try {
       setRemovingId(productId);
-      setError("");
 
       await api.delete(`/cart/${productId}`);
 
       await fetchCart();
+      await refreshCart();
+      showToast(`${name} removed from cart`);
     } catch (err) {
-      setError(err.response?.data?.message || "Could not remove product.");
+      showToast(
+        err.response?.data?.message || "Could not remove product.",
+        "error",
+      );
     } finally {
       setRemovingId(null);
     }
   };
 
+  const itemCount = items.reduce(
+    (sum, item) => sum + (Number(item.quantity) || 0),
+    0,
+  );
+
+  // Loading placeholders.
   if (loading) {
     return (
-      <main className={styles.cartPage}>
-        <p>Loading your shopping cart...</p>
+      <main className={styles.cartPage} aria-busy="true">
+        <h1>Shopping cart</h1>
+
+        <div className={styles.cartLayout}>
+          <div className={styles.cartItems}>
+            {Array.from({ length: 3 }).map((_, index) => (
+              <div key={index} className={styles.skeletonItem} />
+            ))}
+          </div>
+
+          <div className={styles.skeletonSummary} />
+        </div>
       </main>
     );
   }
 
   return (
     <main className={styles.cartPage}>
-      <h1>Shopping Cart</h1>
+      <h1>
+        Shopping cart
+        {items.length > 0 && (
+          <span className={styles.count}>
+            {itemCount} {itemCount === 1 ? "item" : "items"}
+          </span>
+        )}
+      </h1>
 
       {error && <p className={styles.error}>{error}</p>}
 
       {items.length === 0 ? (
         <div className={styles.emptyCart}>
-          <h2>Your cart is empty</h2>
-          <p>Start shopping and add products to your cart.</p>
+          <svg
+            width="56"
+            height="56"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="9" cy="21" r="1" />
+            <circle cx="20" cy="21" r="1" />
+            <path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6" />
+          </svg>
 
-          <a href="/products" className={styles.shopButton}>
-            Continue Shopping
-          </a>
+          <h2>Your cart is empty</h2>
+          <p>Add some products and they will show here.</p>
+
+          <Link to="/products" className={styles.shopButton}>
+            Start shopping
+          </Link>
         </div>
       ) : (
         <div className={styles.cartLayout}>
@@ -110,83 +179,94 @@ function Cart() {
               const stock = Math.max(0, Number(item.stock) || 0);
               const isUpdating = updatingId === item.product_id;
               const isRemoving = removingId === item.product_id;
+              const atMax = stock > 0 && currentQty >= stock;
 
               return (
-                <article key={item.product_id} className={styles.cartItem}>
-                  <div className={styles.imageContainer}>
+                <article
+                  key={item.product_id}
+                  className={`${styles.cartItem} ${
+                    isRemoving ? styles.fading : ""
+                  }`}
+                >
+                  <Link
+                    to={`/products/${item.product_id}`}
+                    className={styles.imageContainer}
+                  >
                     {item.image_url ? (
-                      <img
-                        src={
-                          item.image_url?.startsWith("http")
-                            ? item.image_url
-                            : `http://localhost:5000${item.image_url}`
-                        }
-                        alt={item.name}
-                      />
+                      <img src={getImageUrl(item.image_url)} alt={item.name} />
                     ) : (
                       <span>No image</span>
                     )}
-                  </div>
+                  </Link>
 
                   <div className={styles.itemDetails}>
-                    <h2>{item.name}</h2>
+                    <div className={styles.itemTop}>
+                      <div>
+                        <h2>
+                          <Link to={`/products/${item.product_id}`}>
+                            {item.name}
+                          </Link>
+                        </h2>
 
-                    <p className={styles.price}>
-                      {Number(item.price).toLocaleString()} ETB
-                    </p>
+                        <p className={styles.unitPrice}>
+                          {Number(item.price).toLocaleString()} ETB each
+                        </p>
+                      </div>
 
-                    <p>
-                      Subtotal: {Number(item.subtotal).toLocaleString()} ETB
-                    </p>
-
-                    <span className={styles.quantityLabel}>Quantity</span>
-
-                    <div className={styles.quantityControl}>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleQuantityChange(
-                            item.product_id,
-                            currentQty - 1,
-                            stock,
-                          )
-                        }
-                        disabled={isUpdating || currentQty <= 1}
-                        aria-label="Decrease quantity"
-                      >
-                        -
-                      </button>
-
-                      <span>{currentQty}</span>
-
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleQuantityChange(
-                            item.product_id,
-                            currentQty + 1,
-                            stock,
-                          )
-                        }
-                        disabled={
-                          isUpdating || (stock > 0 && currentQty >= stock)
-                        }
-                        aria-label="Increase quantity"
-                      >
-                        +
-                      </button>
+                      <p className={styles.subtotal}>
+                        {Number(item.subtotal).toLocaleString()} ETB
+                      </p>
                     </div>
 
-                    {isUpdating && <p>Updating...</p>}
+                    <div className={styles.itemBottom}>
+                      <div className={styles.stepper}>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleQuantityChange(
+                              item.product_id,
+                              currentQty - 1,
+                              stock,
+                            )
+                          }
+                          disabled={isUpdating || currentQty <= 1}
+                          aria-label="Decrease quantity"
+                        >
+                          −
+                        </button>
 
-                    <button
-                      type="button"
-                      onClick={() => handleRemove(item.product_id)}
-                      disabled={isRemoving}
-                      className={styles.removeButton}
-                    >
-                      {isRemoving ? "Removing..." : "Remove"}
-                    </button>
+                        <span aria-live="polite">{currentQty}</span>
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleQuantityChange(
+                              item.product_id,
+                              currentQty + 1,
+                              stock,
+                            )
+                          }
+                          disabled={isUpdating || atMax}
+                          aria-label="Increase quantity"
+                        >
+                          +
+                        </button>
+                      </div>
+
+                      {atMax && (
+                        <span className={styles.maxNote}>Maximum in stock</span>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => handleRemove(item.product_id, item.name)}
+                        disabled={isRemoving}
+                        className={styles.removeButton}
+                      >
+                        <TrashIcon />
+                        {isRemoving ? "Removing..." : "Remove"}
+                      </button>
+                    </div>
                   </div>
                 </article>
               );
@@ -194,11 +274,15 @@ function Cart() {
           </section>
 
           <aside className={styles.summary}>
-            <h2>Order Summary</h2>
+            <h2>Order summary</h2>
+
+            <div className={styles.summaryRow}>
+              <span>Items ({itemCount})</span>
+              <span>{total.toLocaleString()} ETB</span>
+            </div>
 
             <div className={styles.totalRow}>
               <span>Total</span>
-
               <strong>{total.toLocaleString()} ETB</strong>
             </div>
 
@@ -207,8 +291,12 @@ function Cart() {
               className={styles.checkoutButton}
               onClick={() => navigate("/checkout")}
             >
-              Proceed to Checkout
+              Go to checkout
             </button>
+
+            <Link to="/products" className={styles.continueLink}>
+              Continue shopping
+            </Link>
           </aside>
         </div>
       )}

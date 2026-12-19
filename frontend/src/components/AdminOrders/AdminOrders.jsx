@@ -1,23 +1,38 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+
 import api from "../../services/api";
-import styles from "./AdminOrders.module.css";
+import { useToast } from "../../context/ToastContext";
+import styles from "../../pages/Admin/Admin.module.css";
+
+const orderStatuses = [
+  "pending",
+  "processing",
+  "shipped",
+  "delivered",
+  "cancelled",
+];
+
+const paymentStatuses = ["unpaid", "paid"];
+
+const statusLabels = {
+  pending: "Pending",
+  processing: "Processing",
+  shipped: "Shipped",
+  delivered: "Delivered",
+  cancelled: "Cancelled",
+  unpaid: "Not paid",
+  paid: "Paid",
+};
 
 function AdminOrders() {
+  const { showToast } = useToast();
+
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
   const [updatingId, setUpdatingId] = useState(null);
-
-  const orderStatuses = [
-    "pending",
-    "processing",
-    "shipped",
-    "delivered",
-    "cancelled",
-  ];
-
-  const paymentStatuses = ["unpaid", "paid"];
+  const [cancelId, setCancelId] = useState(null);
+  const [statusFilter, setStatusFilter] = useState("");
 
   // Load all orders from the backend.
   const fetchOrders = async () => {
@@ -48,48 +63,61 @@ function AdminOrders() {
     fetchOrders();
   }, []);
 
+  const visibleOrders = useMemo(
+    () =>
+      statusFilter
+        ? orders.filter((order) => order.status === statusFilter)
+        : orders,
+    [orders, statusFilter],
+  );
+
   // Update an order's delivery status.
-  const handleStatusChange = async (orderId, status) => {
-    if (status === "cancelled") {
-      const confirmed = window.confirm(
-        "Are you sure you want to cancel this order?",
-      );
-
-      if (!confirmed) {
-        return;
-      }
-    }
-
-    setError("");
-    setSuccess("");
+  const updateStatus = async (orderId, status) => {
     setUpdatingId(orderId);
 
     try {
       await api.patch(`/admin/orders/${orderId}/status`, { status });
 
-      setSuccess(`Order #${orderId} status updated.`);
+      showToast(
+        `Order #${orderId} is now ${statusLabels[status].toLowerCase()}`,
+      );
+      setCancelId(null);
       await fetchOrders();
     } catch (err) {
-      setError(err.response?.data?.message || "Could not update order status.");
+      showToast(
+        err.response?.data?.message || "Could not update order status.",
+        "error",
+      );
     } finally {
       setUpdatingId(null);
     }
   };
 
+  // Cancelling needs one more click to confirm.
+  const handleStatusChange = (orderId, status) => {
+    if (status === "cancelled") {
+      setCancelId(orderId);
+      return;
+    }
+
+    updateStatus(orderId, status);
+  };
+
   // Update payment status.
   const handlePaymentChange = async (orderId, payment_status) => {
-    setError("");
-    setSuccess("");
     setUpdatingId(orderId);
 
     try {
       await api.patch(`/admin/orders/${orderId}/payment`, { payment_status });
 
-      setSuccess(`Order #${orderId} payment updated.`);
+      showToast(
+        `Order #${orderId} marked as ${statusLabels[payment_status].toLowerCase()}`,
+      );
       await fetchOrders();
     } catch (err) {
-      setError(
+      showToast(
         err.response?.data?.message || "Could not update payment status.",
+        "error",
       );
     } finally {
       setUpdatingId(null);
@@ -97,97 +125,159 @@ function AdminOrders() {
   };
 
   if (loading) {
-    return (
-      <section className={styles.container}>
-        <p>Loading orders...</p>
-      </section>
-    );
+    return <div className={`${styles.skeleton} ${styles.skeletonPanel}`} />;
   }
 
   return (
-    <section className={styles.container}>
-      <div className={styles.heading}>
-        <h2>Manage Customer Orders</h2>
+    <section className={styles.card}>
+      <div className={styles.toolbar}>
+        <h2>Customer orders ({orders.length})</h2>
 
-        <button
-          type="button"
-          onClick={fetchOrders}
-          disabled={updatingId !== null}
-        >
-          Refresh Orders
-        </button>
+        <div className={styles.buttonRow}>
+          <select
+            className={styles.search}
+            value={statusFilter}
+            onChange={(event) => setStatusFilter(event.target.value)}
+            aria-label="Filter by status"
+          >
+            <option value="">All statuses</option>
+
+            {orderStatuses.map((status) => (
+              <option key={status} value={status}>
+                {statusLabels[status]}
+              </option>
+            ))}
+          </select>
+
+          <button
+            type="button"
+            className={styles.ghostButton}
+            onClick={fetchOrders}
+            disabled={updatingId !== null}
+          >
+            Refresh
+          </button>
+        </div>
       </div>
 
-      {error && <p className={styles.error}>{error}</p>}
-
-      {success && <p className={styles.success}>{success}</p>}
-
-      <p className={styles.count}>Total Orders: {orders.length}</p>
+      {error && (
+        <p className={styles.error} role="alert">
+          {error}
+        </p>
+      )}
 
       {orders.length === 0 ? (
-        <p>No customer orders found.</p>
+        <p className={styles.empty}>No customer orders yet.</p>
+      ) : visibleOrders.length === 0 ? (
+        <p className={styles.empty}>No orders with this status.</p>
       ) : (
         <div className={styles.tableWrapper}>
           <table className={styles.table}>
             <thead>
               <tr>
-                <th>Order ID</th>
+                <th>Order</th>
                 <th>Customer</th>
                 <th>Total</th>
-                <th>Order Status</th>
-                <th>Payment Status</th>
+                <th>Order status</th>
+                <th>Payment</th>
                 <th>Date</th>
               </tr>
             </thead>
 
             <tbody>
-              {orders.map((order) => (
+              {visibleOrders.map((order) => (
                 <tr key={order.id}>
-                  <td>#{order.id}</td>
-
-                  <td>
-                    {order.user_name ||
-                      order.name ||
-                      `Customer #${order.user_id}`}
+                  <td data-label="Order">
+                    <strong>#{order.id}</strong>
                   </td>
 
-                  <td>{Number(order.total_amount).toFixed(2)}</td>
+                  <td data-label="Customer">
+                    <div className={styles.customer}>
+                      <strong>
+                        {order.customer_name ||
+                          order.user_name ||
+                          order.name ||
+                          `Customer #${order.user_id}`}
+                      </strong>
 
-                  <td>
+                      {order.customer_email && (
+                        <small>{order.customer_email}</small>
+                      )}
+                    </div>
+                  </td>
+
+                  <td data-label="Total">
+                    {Number(order.total_amount).toLocaleString()} ETB
+                  </td>
+
+                  <td data-label="Order status">
                     <select
+                      className={`${styles.statusSelect} ${styles[`status_${order.status}`] || ""}`}
                       value={order.status}
                       disabled={updatingId === order.id}
                       onChange={(event) =>
                         handleStatusChange(order.id, event.target.value)
                       }
+                      aria-label={`Status of order ${order.id}`}
                     >
                       {orderStatuses.map((status) => (
                         <option key={status} value={status}>
-                          {status}
+                          {statusLabels[status]}
                         </option>
                       ))}
                     </select>
+
+                    {cancelId === order.id && (
+                      <div className={styles.confirm}>
+                        <span>Cancel this order?</span>
+
+                        <button
+                          type="button"
+                          className={styles.dangerButton}
+                          onClick={() => updateStatus(order.id, "cancelled")}
+                        >
+                          Yes
+                        </button>
+
+                        <button
+                          type="button"
+                          className={styles.ghostButton}
+                          onClick={() => setCancelId(null)}
+                        >
+                          No
+                        </button>
+                      </div>
+                    )}
                   </td>
 
-                  <td>
+                  <td data-label="Payment">
                     <select
+                      className={styles.statusSelect}
                       value={order.payment_status}
                       disabled={updatingId === order.id}
                       onChange={(event) =>
                         handlePaymentChange(order.id, event.target.value)
                       }
+                      aria-label={`Payment of order ${order.id}`}
                     >
                       {paymentStatuses.map((status) => (
                         <option key={status} value={status}>
-                          {status}
+                          {statusLabels[status]}
                         </option>
                       ))}
                     </select>
                   </td>
 
-                  <td>
+                  <td data-label="Date">
                     {order.created_at
-                      ? new Date(order.created_at).toLocaleDateString()
+                      ? new Date(order.created_at).toLocaleDateString(
+                          undefined,
+                          {
+                            year: "numeric",
+                            month: "short",
+                            day: "numeric",
+                          },
+                        )
                       : "Not available"}
                   </td>
                 </tr>

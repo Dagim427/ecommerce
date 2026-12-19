@@ -7,11 +7,12 @@ import styles from "./Products.module.css";
 
 function Products() {
   const [searchParams] = useSearchParams();
+  const searchFromUrl = searchParams.get("search") || "";
 
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
 
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(searchParams.get("search") || "");
 
   const [category, setCategory] = useState(searchParams.get("category") || "");
 
@@ -19,6 +20,14 @@ function Products() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  // Update the search box when the navbar search is used.
+  const [lastUrlSearch, setLastUrlSearch] = useState(searchFromUrl);
+
+  if (lastUrlSearch !== searchFromUrl) {
+    setLastUrlSearch(searchFromUrl);
+    setSearch(searchFromUrl);
+  }
 
   // Fetch products and categories.
   useEffect(() => {
@@ -102,7 +111,17 @@ function Products() {
   if (loading) {
     return (
       <main className={styles.products}>
-        <p>Loading products...</p>
+        <h1>Our Products</h1>
+
+        <div className={styles.productGrid} aria-busy="true">
+          {Array.from({ length: 8 }).map((_, index) => (
+            <div key={index} className={styles.skeleton}>
+              <div className={styles.skeletonImage} />
+              <div className={styles.skeletonLine} />
+              <div className={`${styles.skeletonLine} ${styles.short}`} />
+            </div>
+          ))}
+        </div>
       </main>
     );
   }
@@ -125,7 +144,7 @@ function Products() {
       <section className={styles.filters}>
         <input
           type="search"
-          placeholder="Search products..."
+          placeholder="Search by product name"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
         />
@@ -134,7 +153,7 @@ function Products() {
           value={category}
           onChange={(event) => setCategory(event.target.value)}
         >
-          <option value="">All Categories</option>
+          <option value="">All categories</option>
 
           {categories.map((item) => (
             <option key={item.id} value={item.id}>
@@ -144,13 +163,13 @@ function Products() {
         </select>
 
         <select value={sort} onChange={(event) => setSort(event.target.value)}>
-          <option value="">Default Sorting</option>
-          <option value="low-high">Price: Low to High</option>
-          <option value="high-low">Price: High to Low</option>
+          <option value="">Sort by</option>
+          <option value="low-high">Price: low to high</option>
+          <option value="high-low">Price: high to low</option>
         </select>
 
         <button type="button" onClick={clearFilters}>
-          Clear Filters
+          Clear filters
         </button>
       </section>
 
@@ -159,7 +178,13 @@ function Products() {
       </p>
 
       {filteredProducts.length === 0 ? (
-        <p className={styles.empty}>No products match your search.</p>
+        <div className={styles.empty}>
+          <h2>No products found</h2>
+          <p>Try a different word, or remove some filters.</p>
+          <button type="button" onClick={clearFilters}>
+            Clear filters
+          </button>
+        </div>
       ) : (
         <div className={styles.productGrid}>
           {filteredProducts.map((product) => (

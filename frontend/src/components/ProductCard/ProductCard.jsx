@@ -1,8 +1,27 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+
+import { useAuth } from "../../context/AuthContext";
+import { useCart } from "../../context/CartContext";
 
 import styles from "./ProductCard.module.css";
 
 function ProductCard({ product }) {
+  const { isAuthenticated } = useAuth();
+  const { addToCart } = useCart();
+  const navigate = useNavigate();
+
+  const stock = Number(product.stock);
+  const inStock = stock > 0;
+
+  const handleAdd = () => {
+    if (!isAuthenticated) {
+      navigate("/login");
+      return;
+    }
+
+    addToCart(product, 1);
+  };
+
   return (
     <article className={styles.card}>
       <Link to={`/products/${product.id}`} className={styles.productLink}>
@@ -16,34 +35,45 @@ function ProductCard({ product }) {
               }
               alt={product.name}
               className={styles.image}
+              loading="lazy"
             />
           ) : (
-            <div className={styles.noImage}>No image available</div>
+            <div className={styles.noImage}>No image</div>
+          )}
+
+          {!inStock && <span className={styles.soldOut}>Out of stock</span>}
+          {inStock && stock <= 5 && (
+            <span className={styles.lowStock}>Only {stock} left</span>
           )}
         </div>
 
         <div className={styles.details}>
-          <h2>{product.name}</h2>
-
           {product.category_name && (
             <p className={styles.category}>{product.category_name}</p>
           )}
+
+          <h2>{product.name}</h2>
 
           <p className={styles.description}>
             {product.description || "No description available."}
           </p>
 
           <p className={styles.price}>
-            {Number(product.price).toLocaleString()} ETB
+            {Number(product.price).toLocaleString()} <span>ETB</span>
           </p>
-
-          <p className={styles.stock}>
-            {product.stock > 0 ? `${product.stock} available` : "Out of stock"}
-          </p>
-
-          <span className={styles.viewButton}>View Details</span>
         </div>
       </Link>
+
+      <div className={styles.footer}>
+        <button
+          type="button"
+          className={styles.addButton}
+          onClick={handleAdd}
+          disabled={!inStock}
+        >
+          {inStock ? "Add to cart" : "Out of stock"}
+        </button>
+      </div>
     </article>
   );
 }

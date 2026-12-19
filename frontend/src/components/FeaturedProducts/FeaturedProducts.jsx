@@ -44,15 +44,19 @@ function FeaturedProducts() {
     <section className={styles.featured}>
       <div className={styles.heading}>
         <div>
-          <h2>Featured Products</h2>
-          <p>Discover some of our available products.</p>
+          <h2>Featured products</h2>
+          <p>Popular products from our store.</p>
         </div>
 
-        <Link to="/products">View All Products</Link>
+        <Link to="/products">View all products</Link>
       </div>
 
       {loading ? (
-        <p>Loading featured products...</p>
+        <div className={styles.grid} aria-busy="true">
+          {Array.from({ length: 4 }).map((_, index) => (
+            <div key={index} className={styles.skeleton} />
+          ))}
+        </div>
       ) : error ? (
         <p className={styles.error}>{error}</p>
       ) : products.length === 0 ? (

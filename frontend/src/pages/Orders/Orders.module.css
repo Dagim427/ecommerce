@@ -1,75 +1,298 @@
-
 .ordersPage {
+    width: 92%;
+    max-width: 820px;
     min-height: 75vh;
-    padding: 40px;
-    background-color: #f8fafc;
+    margin: 0 auto;
+    padding: 36px 0 56px;
 }
 
 .ordersPage h1 {
-    margin-bottom: 28px;
-    color: #1e293b;
+    margin-bottom: 24px;
+    font-size: var(--fs-xl);
+    font-weight: 800;
+    letter-spacing: -0.5px;
 }
 
 .orderList {
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 16px;
 }
 
+/* ---------- Order card ---------- */
 .orderCard {
-    padding: 24px;
-    background-color: white;
-    border: 1px solid #e5e7eb;
-    border-radius: 10px;
+    padding: 22px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
 }
 
 .orderHeader {
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    align-items: flex-start;
     gap: 12px;
-    margin-bottom: 16px;
+    margin-bottom: 22px;
 }
 
 .orderHeader h2 {
-    color: #1e293b;
-    font-size: 20px;
+    font-size: 1.15rem;
 }
 
+.date {
+    color: var(--muted);
+    font-size: var(--fs-sm);
+}
+
+/* ---------- Status label ---------- */
 .status {
-    padding: 6px 12px;
-    border-radius: 20px;
-    background-color: #dbeafe;
-    color: #1d4ed8;
-    font-size: 13px;
-    text-transform: capitalize;
-}
-
-.orderCard p {
-    margin-top: 10px;
-    color: #64748b;
-}
-
-.amount {
+    padding: 4px 14px;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: var(--fs-sm);
     font-weight: 700;
-    color: #15803d !important;
+    white-space: nowrap;
 }
 
-.emptyOrders {
-    padding: 40px;
-    background-color: white;
-    border-radius: 10px;
+.pending {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.processing {
+    background: var(--primary-soft);
+    color: var(--primary);
+}
+
+.shipped {
+    background: #ede9fe;
+    color: #6d28d9;
+}
+
+.delivered {
+    background: var(--success-soft);
+    color: var(--success);
+}
+
+.cancelled {
+    background: var(--danger-soft);
+    color: var(--danger);
+}
+
+/* ---------- Progress ---------- */
+.progress {
+    display: flex;
+    list-style: none;
+    margin-bottom: 22px;
+}
+
+.progress li {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 0.8rem;
     text-align: center;
 }
 
-.emptyOrders p {
+/* Line between dots */
+.progress li:not(:first-child)::before {
+    content: "";
+    position: absolute;
+    top: 7px;
+    right: 50%;
+    width: 100%;
+    height: 3px;
+    background: var(--border);
+}
+
+.progress li.reached:not(:first-child)::before {
+    background: var(--primary);
+}
+
+.dot {
+    position: relative;
+    z-index: 1;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    border: 3px solid var(--border);
+    background: var(--surface);
+}
+
+.progress li.reached .dot {
+    border-color: var(--primary);
+    background: var(--primary);
+}
+
+.progress li.reached {
+    color: var(--text);
+    font-weight: 600;
+}
+
+.cancelledNote {
+    margin-bottom: 22px;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--danger-soft);
+    color: var(--danger);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+}
+
+/* ---------- Footer ---------- */
+.orderFooter {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+}
+
+.payment {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+}
+
+.paid {
+    color: var(--success);
+}
+
+.unpaid {
+    color: var(--muted);
+}
+
+.amount {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--primary-dark);
+}
+
+/* ---------- Details ---------- */
+.detailsButton {
     margin-top: 12px;
-    color: #64748b;
+    min-height: 40px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.detailsButton:hover {
+    text-decoration: underline;
+}
+
+.details {
+    margin-top: 8px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--border);
+}
+
+.items {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.items li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: var(--fs-sm);
+}
+
+.items strong {
+    white-space: nowrap;
+}
+
+.address h3 {
+    margin-bottom: 4px;
+    font-size: var(--fs-sm);
+    color: var(--muted);
+}
+
+.address p {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.muted {
+    color: var(--muted);
+    font-size: var(--fs-sm);
+}
+
+/* ---------- Empty and error ---------- */
+.emptyOrders {
+    padding: 56px 20px;
+    text-align: center;
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+}
+
+.emptyOrders h2 {
+    margin-bottom: 6px;
+}
+
+.emptyOrders p {
+    margin-bottom: 20px;
+    color: var(--muted);
+}
+
+.shopButton {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 26px;
+    border-radius: var(--radius-sm);
+    background: var(--primary);
+    color: white;
+    font-weight: 700;
+}
+
+.shopButton:hover {
+    background: var(--primary-dark);
 }
 
 .error {
-    padding: 12px;
-    color: #b91c1c;
-    background-color: #fee2e2;
-    border-radius: 6px;
+    padding: 12px 14px;
+    color: var(--danger);
+    background: var(--danger-soft);
+    border-radius: var(--radius-sm);
+}
+
+/* ---------- Loading placeholders ---------- */
+.skeleton {
+    height: 190px;
+    border-radius: var(--radius);
+    background: linear-gradient(90deg, #eef2f7 25%, #e2e8f0 50%, #eef2f7 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s infinite;
+}
+
+@keyframes shimmer {
+    from {
+        background-position: 200% 0;
+    }
+    to {
+        background-position: -200% 0;
+    }
+}
+
+@media (max-width: 500px) {
+    .orderCard {
+        padding: 16px;
+    }
+
+    .stageLabel {
+        font-size: 0.7rem;
+    }
 }
