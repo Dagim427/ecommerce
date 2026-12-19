@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import ProductReviews from "../ProductReviews/ProductReviews";
 
 import api from "../../services/api";
 import { useAuth } from "../../context/AuthContext";
@@ -160,6 +161,7 @@ function ProductDetails() {
           {error && <p className={styles.error}>{error}</p>}
         </div>
       </section>
+      <ProductReviews productId={product.id} />
     </main>
   );
 }

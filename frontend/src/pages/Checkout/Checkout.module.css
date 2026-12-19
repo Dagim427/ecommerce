@@ -1,0 +1,146 @@
+
+.checkoutPage {
+    min-height: 75vh;
+    padding: 40px;
+    background-color: #f8fafc;
+}
+
+.checkoutPage h1 {
+    margin-bottom: 28px;
+    color: #1e293b;
+}
+
+.checkoutLayout {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 30px;
+    align-items: start;
+}
+
+.checkoutForm,
+.orderSummary {
+    padding: 28px;
+    background-color: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+}
+
+.checkoutForm {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.checkoutForm h2,
+.orderSummary h2 {
+    color: #1e293b;
+    margin-bottom: 8px;
+}
+
+.checkoutForm label {
+    color: #334155;
+    font-weight: 600;
+}
+
+.checkoutForm textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    resize: vertical;
+}
+
+.checkoutForm textarea:focus {
+    outline: none;
+    border-color: #2563eb;
+}
+
+.paymentOption {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.paymentOption input {
+    width: 18px;
+    height: 18px;
+}
+
+.checkoutForm button,
+.emptyCart button {
+    padding: 13px;
+    border: none;
+    border-radius: 6px;
+    background-color: #2563eb;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.checkoutForm button:hover,
+.emptyCart button:hover {
+    background-color: #1d4ed8;
+}
+
+.checkoutForm button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.orderSummary {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.summaryItem,
+.total {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 14px;
+}
+
+.summaryItem strong {
+    white-space: nowrap;
+}
+
+.total {
+    padding-top: 18px;
+    border-top: 1px solid #e5e7eb;
+    font-size: 17px;
+}
+
+.total strong {
+    color: #15803d;
+}
+
+.error {
+    margin-bottom: 20px;
+    padding: 12px;
+    color: #b91c1c;
+    background-color: #fee2e2;
+    border-radius: 6px;
+}
+
+.emptyCart {
+    padding: 40px;
+    background-color: white;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.emptyCart p {
+    margin: 12px 0 20px;
+    color: #64748b;
+}
+
+@media (max-width: 800px) {
+    .checkoutPage {
+        padding: 24px 16px;
+    }
+
+    .checkoutLayout {
+        grid-template-columns: 1fr;
+    }
+}
