@@ -41,6 +41,7 @@ function Navbar() {
             <Link to="/register">Register</Link>
           </>
         )}
+        {user?.role === "admin" && <Link to="/admin">Admin Dashboard</Link>}
       </div>
     </nav>
   );

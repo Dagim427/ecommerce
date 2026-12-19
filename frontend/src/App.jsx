@@ -10,7 +10,8 @@ import ProtectedRoute from "./components/ProtectedRoute/ProtectedRoute";
 import Cart from "./pages/Cart/Cart";
 import ProductDetails from "./pages/ProductDetails/ProductDetails";
 import Checkout from "./pages/Checkout/Checkout";
-import Orders from "./pages/Orders/Orders"
+import Orders from "./pages/Orders/Orders";
+import Admin from "./pages/Admin/Admin";
 
 function App() {
   return (
@@ -46,6 +47,14 @@ function App() {
           element={
             <ProtectedRoute>
               <Orders />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute allowedRoles={["admin"]}>
+              <Admin />
             </ProtectedRoute>
           }
         />
