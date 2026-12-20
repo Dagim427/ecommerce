@@ -1,275 +1,301 @@
-# 🛒 Full-Stack E-Commerce Website
+# Full-Stack E-Commerce Website
 
-A full-stack e-commerce application built with **React.js, Node.js, Express.js, and MySQL**. This project includes user authentication, product management, shopping cart, checkout, order management, product reviews, and an admin dashboard.
+A full-stack online store built with **React, Node.js, Express and MySQL**. Customers can browse products, fill a cart, check out with cash on delivery and follow their orders. Admins manage products, categories and orders from a dashboard.
 
-## 🚀 Features
+<!--
+LIVE DEMO (add after you deploy):
+**Live demo:** https://your-site.vercel.app
+-->
 
-### Customer Features
-- User registration and login
-- Secure password hashing with bcrypt
-- JWT authentication
-- Browse and search products
-- Filter products by category
-- Sort products by price
-- View product details
-- Add products to shopping cart
-- Update and remove cart items
-- Checkout with Cash on Delivery
-- View order history
-- Submit product reviews after a delivered order
+## Demo accounts
 
-### Admin Features
-- Admin dashboard
-- Add, update, and delete products
-- Manage product categories
-- View customer orders
-- Update order status
-- Update payment status
+After you load the demo data (see [Database setup](#3-database-setup)), you can log in with:
 
-### Security Features
-- Password hashing with bcrypt
-- JWT-based authentication
-- Protected routes
-- Admin authorization
+| Role | Email | Password |
+|---|---|---|
+| Admin | `admin@example.com` | `Demo12345` |
+| Customer | `customer@example.com` | `Demo12345` |
+
+These accounts are for testing only. Delete them before you use the site for real.
+
+<!--
+SCREENSHOTS (add your images to docs/screenshots/ and remove this comment):
+
+| Home | Product page |
+|---|---|
+| ![Home](docs/screenshots/home.png) | ![Product](docs/screenshots/product.png) |
+
+| Cart | Checkout |
+|---|---|
+| ![Cart](docs/screenshots/cart.png) | ![Checkout](docs/screenshots/checkout.png) |
+
+| Admin dashboard | Orders |
+|---|---|
+| ![Admin](docs/screenshots/admin.png) | ![Orders](docs/screenshots/orders.png) |
+-->
+
+## Features
+
+### Customers
+- Register and log in (JWT authentication, passwords hashed with bcrypt)
+- Browse products, search by name, filter by category and sort by price
+- Product page with stock status, quantity selector and customer reviews
+- Shopping cart with live item count in the navbar
+- 3-step checkout (address, payment, review) with a success page
+- Order history with a status tracker and order details
+- Write, edit and delete reviews, only after the order was delivered
+
+### Admin
+- Dashboard with product, category and out-of-stock counts
+- Add, edit and delete products, with image upload and preview
+- Add, edit and delete categories
+- View all customer orders, filter by status
+- Update order status and payment status
+
+### Interface
+- Responsive layout that works on phones
+- Loading placeholders, empty states and toast messages
+- Keyboard focus styles and labelled form fields
+
+## How the store protects your data
+
+- **Checkout uses a database transaction with row locking.** Two customers cannot buy the last item at the same time, and stock is checked again inside the transaction.
+- **Cancelling an order gives the stock back once.** Cancelling the same order twice does not add stock twice.
+- **Old orders keep the product name and price.** Deleting or changing a product does not change past orders.
+- **Customers only see their own orders.** Admin routes check the user role in the database on every request.
+- **Reviews need a delivered order**, and each customer can write one review per product.
+
+## Security
+
+- Passwords hashed with bcrypt
+- JWT authentication and role-based authorization (customer or admin)
+- All SQL queries are parameterized
 - Helmet security headers
-- Authentication rate limiting
-- CORS configuration
-- Parameterized MySQL queries
-- Request-size limits
+- Rate limit on login and register (20 tries per 15 minutes per IP)
+- CORS allows only the address set in `CLIENT_URL`
+- JSON requests limited to 100 KB
+- Image upload accepts only JPG, PNG and WEBP files (checked by file ending and file type), maximum 5 MB
 
-## 🛠️ Technologies Used
+**Known trade-offs:** the login token is stored in `localStorage`, and uploaded images are stored on the server disk. See [Deployment notes](#deployment-notes).
 
-### Frontend
-- React.js
-- React Router DOM
-- Axios
-- CSS Modules
-- Vite
+## Tech stack
 
-### Backend
-- Node.js
-- Express.js
-- MySQL
-- MySQL2
-- JSON Web Token (JWT)
-- bcryptjs
-- Helmet
-- Express Rate Limit
-- dotenv
-- ES Modules
+| Part | Technologies |
+|---|---|
+| Frontend | React 19, React Router, Axios, CSS Modules, Vite |
+| Backend | Node.js, Express, MySQL2, JSON Web Token, bcryptjs, Multer, Helmet, express-rate-limit |
+| Database | MySQL 8 or MariaDB 10.5+ |
 
-### Database
-- MySQL
-- phpMyAdmin
-
-## 📁 Project Structure
+## Project structure
 
 ```text
 ecommerce/
-│
 ├── backend/
-│   ├── config/
-│   │   └── database.js
-│   ├── controllers/
-│   ├── middleware/
-│   ├── models/
-│   ├── routes/
-│   ├── services/
-│   ├── .env
-│   ├── .gitignore
-│   ├── package.json
+│   ├── config/             Database connection
+│   ├── controllers/        Request handlers
+│   ├── database/
+│   │   ├── schema.sql      Creates the database and tables
+│   │   └── seed.sql        Demo users, categories and products
+│   ├── middleware/         Authentication and image upload
+│   ├── models/             SQL queries
+│   ├── routes/             API routes
+│   ├── uploads/            Uploaded product images
+│   ├── .env.example
 │   └── server.js
 │
 ├── frontend/
 │   ├── public/
 │   ├── src/
-│   │   ├── assets/
-│   │   ├── components/
-│   │   │   ├── AdminCategories/
-│   │   │   ├── AdminOrders/
-│   │   │   ├── FeaturedProducts/
-│   │   │   ├── Footer/
-│   │   │   ├── Navbar/
-│   │   │   ├── ProductCard/
-│   │   │   ├── ProductReviews/
-│   │   │   └── ProtectedRoute/
-│   │   │
-│   │   ├── pages/
-│   │   │   ├── Admin/
-│   │   │   ├── Cart/
-│   │   │   ├── Checkout/
-│   │   │   ├── Home/
-│   │   │   ├── Login/
-│   │   │   ├── Orders/
-│   │   │   ├── ProductDetails/
-│   │   │   ├── Products/
-│   │   │   └── Register/
-│   │   │
-│   │   ├── context/
-│   │   ├── services/
+│   │   ├── components/     Navbar, ProductCard, Footer, admin parts...
+│   │   ├── context/        Auth, cart and toast state
+│   │   ├── pages/          Home, Products, Cart, Checkout, Orders, Admin...
+│   │   ├── services/       Axios client and image helper
 │   │   ├── App.jsx
-│   │   ├── App.module.css
-│   │   ├── index.css
+│   │   ├── index.css       Colors, fonts and base styles
 │   │   └── main.jsx
-│   │
-│   └── package.json
+│   └── .env.example
 │
+├── LICENSE
 └── README.md
 ```
 
-## ⚙️ Installation and Setup
+## Getting started
 
-### 1. Clone the Repository
+### Requirements
+
+- Node.js 20.19 or newer (or 22.12 or newer)
+- MySQL 8 or MariaDB 10.5 or newer (XAMPP works)
+
+### 1. Clone the project
 
 ```bash
 git clone YOUR_GITHUB_REPOSITORY_URL
-```
-
-```bash
 cd ecommerce
 ```
 
-### 2. Backend Setup
+### 2. Backend setup
 
 ```bash
 cd backend
 npm install
+cp .env.example .env
 ```
 
-Create a `.env` file inside the backend folder:
-
-```env
-PORT=5000
-DB_HOST=localhost
-DB_USER=root
-DB_PASSWORD=
-DB_NAME=ecommerce_db
-JWT_SECRET=your_long_random_secret
-```
-
-Generate a secure JWT secret:
+Open `backend/.env` and set your MySQL password and a long random `JWT_SECRET`. You can create a secret with:
 
 ```bash
-openssl rand -hex 32
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-### 3. Database Setup
+### 3. Database setup
 
-1. Start XAMPP.
-2. Start Apache and MySQL.
-3. Open phpMyAdmin at `http://localhost/phpmyadmin`.
-4. Create a database named `ecommerce_db`.
-5. Set its character set to `utf8mb4`.
-6. Create the required database tables: `users`, `categories`, `products`, `cart_items`, `orders`, `order_items`, and `reviews`.
-
-### 4. Start Backend
+**With the command line:**
 
 ```bash
+cd backend
+mysql -u root -p < database/schema.sql
+mysql -u root -p < database/seed.sql
+```
+
+**With phpMyAdmin (XAMPP):**
+
+1. Open `http://localhost/phpmyadmin`.
+2. Click **Import**, choose `backend/database/schema.sql`, and click **Import**.
+3. Click **Import** again, choose `backend/database/seed.sql`, and click **Import**.
+
+`schema.sql` creates the `ecommerce_db` database for you. `seed.sql` is optional. It adds the demo accounts, 3 categories and 6 products without photos. To add photos, log in as admin, click **Edit** on a product and upload an image.
+
+### 4. Start the backend
+
+```bash
+cd backend
 npm run dev
 ```
 
-Backend runs at:
+The API runs at `http://localhost:5000`.
 
-```text
-http://localhost:5000
-```
+### 5. Start the frontend
 
-### 5. Frontend Setup
-
-Open another terminal:
+Open a second terminal:
 
 ```bash
-cd ~/ecommerce/frontend
+cd frontend
 npm install
-npm install axios react-router-dom
 npm run dev
 ```
 
-Frontend runs at:
+The website runs at `http://localhost:5173`.
 
-```text
-http://localhost:5173
+The frontend finds the backend at `http://localhost:5000/api` by default. To use another address, copy `frontend/.env.example` to `frontend/.env` and change `VITE_API_URL`.
+
+## Make your own admin account
+
+If you did not load `seed.sql`, register a normal user in the app, then run this in phpMyAdmin or the MySQL shell:
+
+```sql
+UPDATE users SET role = 'admin' WHERE email = 'your-email@example.com';
 ```
 
-## 🔗 API Endpoints
+Log out and log in again.
 
-| Method | Endpoint | Description |
+## Environment variables
+
+### Backend (`backend/.env`)
+
+| Variable | Description | Default |
 |---|---|---|
-| POST | `/api/auth/register` | Register user |
-| POST | `/api/auth/login` | Login user |
-| GET | `/api/auth/profile` | Get user profile |
-| GET | `/api/products` | Get all products |
-| GET | `/api/products/:id` | Get product details |
-| POST | `/api/products` | Create product (Admin) |
-| PUT | `/api/products/:id` | Update product (Admin) |
-| DELETE | `/api/products/:id` | Delete product (Admin) |
-| GET | `/api/categories` | Get categories |
-| POST | `/api/categories` | Create category (Admin) |
-| GET | `/api/cart` | Get shopping cart |
-| POST | `/api/cart` | Add item to cart |
-| PUT | `/api/cart/:productId` | Update cart item |
-| DELETE | `/api/cart/:productId` | Remove cart item |
-| POST | `/api/orders/checkout` | Place an order |
-| GET | `/api/orders` | Get customer orders |
-| GET | `/api/reviews/product/:productId` | Get product reviews |
-| GET | `/api/admin/orders` | Get all orders (Admin) |
+| `PORT` | Server port | `5000` |
+| `DB_HOST` | MySQL host | none |
+| `DB_PORT` | MySQL port | `3306` |
+| `DB_USER` | MySQL user | none |
+| `DB_PASSWORD` | MySQL password | none |
+| `DB_NAME` | Database name | none |
+| `DB_SSL` | Set to `true` for hosted databases that need SSL | off |
+| `JWT_SECRET` | Secret used to sign login tokens | none (required) |
+| `CLIENT_URL` | Address of the frontend, for CORS. Separate several with a comma. | `http://localhost:5173` |
+| `NODE_ENV` | Set to `production` when deployed | none |
 
-Protected endpoints require a JWT token in the Authorization header:
+### Frontend (`frontend/.env`)
+
+| Variable | Description | Default |
+|---|---|---|
+| `VITE_API_URL` | Address of the backend API | `http://localhost:5000/api` |
+
+Never upload your real `.env` file to GitHub.
+
+## Scripts
+
+| Folder | Command | What it does |
+|---|---|---|
+| `backend` | `npm run dev` | Start the API with automatic restart |
+| `backend` | `npm start` | Start the API |
+| `frontend` | `npm run dev` | Start the website |
+| `frontend` | `npm run build` | Build the website for production |
+| `frontend` | `npm run lint` | Check the code with ESLint |
+
+## API endpoints
+
+Endpoints marked **Login** need a token. Endpoints marked **Admin** need an admin token. Send the token like this:
 
 ```text
 Authorization: Bearer YOUR_JWT_TOKEN
 ```
 
-## 👨‍💻 Admin Account Setup
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| POST | `/api/auth/register` | Public | Create an account |
+| POST | `/api/auth/login` | Public | Log in and get a token |
+| GET | `/api/auth/profile` | Login | Get the current user |
+| GET | `/api/products` | Public | List products |
+| GET | `/api/products/:id` | Public | Get one product |
+| POST | `/api/products/upload` | Admin | Upload a product image |
+| POST | `/api/products` | Admin | Create a product |
+| PUT | `/api/products/:id` | Admin | Update a product |
+| DELETE | `/api/products/:id` | Admin | Delete a product |
+| GET | `/api/categories` | Public | List categories |
+| GET | `/api/categories/:id` | Public | Get one category |
+| POST | `/api/categories` | Admin | Create a category |
+| PUT | `/api/categories/:id` | Admin | Update a category |
+| DELETE | `/api/categories/:id` | Admin | Delete a category |
+| GET | `/api/cart` | Login | Get my cart |
+| POST | `/api/cart` | Login | Add a product to my cart |
+| PUT | `/api/cart/:productId` | Login | Change the quantity |
+| DELETE | `/api/cart/:productId` | Login | Remove a product |
+| POST | `/api/orders/checkout` | Login | Place an order from my cart |
+| GET | `/api/orders` | Login | List my orders |
+| GET | `/api/orders/:id` | Login | Get one of my orders |
+| GET | `/api/reviews/product/:productId` | Public | List reviews of a product |
+| POST | `/api/reviews/product/:productId` | Login | Write a review (delivered orders only) |
+| PUT | `/api/reviews/:reviewId` | Login | Edit my review |
+| DELETE | `/api/reviews/:reviewId` | Login | Delete my review |
+| GET | `/api/admin/orders` | Admin | List all orders |
+| GET | `/api/admin/orders/:id` | Admin | Get one order |
+| PATCH | `/api/admin/orders/:id/status` | Admin | Change the order status |
+| PATCH | `/api/admin/orders/:id/payment` | Admin | Change the payment status |
 
-1. Register a normal user through the application.
-2. Open phpMyAdmin.
-3. Select `ecommerce_db`.
-4. Open the SQL tab.
-5. Run:
+## Deployment notes
 
-```sql
-UPDATE users
-SET role = 'admin'
-WHERE email = 'your-email@example.com';
-```
+- **Frontend:** build with `npm run build` and set `VITE_API_URL` to your backend address, for example `https://your-api.onrender.com/api`.
+- **Backend:** set `NODE_ENV=production`, `CLIENT_URL` (your frontend address), `JWT_SECRET` and the database variables. Use `DB_SSL=true` if your hosted database requires SSL.
+- **Uploaded images:** many free hosts delete files on the server disk when the app restarts. For a real store, move image storage to a service such as Cloudinary or Amazon S3.
+- **Login token:** the token is kept in `localStorage`. This is common for small projects. For a larger store, consider HttpOnly cookies.
 
-6. Log out and log in again.
+## Future improvements
 
-The admin dashboard will now be available to that account.
-
-## 🔐 Environment Variables
-
-| Variable | Description |
-|---|---|
-| PORT | Backend server port |
-| DB_HOST | MySQL host |
-| DB_USER | MySQL username |
-| DB_PASSWORD | MySQL password |
-| DB_NAME | Database name |
-| JWT_SECRET | Secret used to sign JWT tokens |
-
-**Important:** Never commit your `.env` file or expose your JWT secret.
-
-## 📌 Future Improvements
-
-- Online payment integration
-- Product image upload
-- Wishlist functionality
+- Online payment (for example Chapa or Stripe)
 - Product pagination
+- Wishlist
 - Email notifications
 - Password reset
-- Automated testing
-- Deployment to a production server
+- Cloud image storage
+- Automated tests
 
-## 👨‍💻 Author
+## Author
 
-Dagim Nega
+**Dagim Nega**
 
 Full-Stack Developer | React.js | Node.js | Express.js | MySQL
 
-## 📄 License
+## License
 
-This project is licensed under the MIT License.
-
-See the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.

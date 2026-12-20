@@ -13,6 +13,7 @@ import Checkout from "./pages/Checkout/Checkout";
 import Orders from "./pages/Orders/Orders";
 import Admin from "./pages/Admin/Admin";
 import Footer from "./components/Footer/Footer";
+import NotFound from "./pages/NotFound/NotFound";
 
 function App() {
   return (
@@ -59,6 +60,9 @@ function App() {
             </ProtectedRoute>
           }
         />
+
+        {/* Any other address */}
+        <Route path="*" element={<NotFound />} />
       </Routes>
       <Footer />
     </div>
