@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 import api from "../../services/api";
 import { useAuth } from "../../context/AuthContext";
@@ -18,33 +18,50 @@ function ProductReviews({ productId }) {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
-  const fetchReviews = useCallback(async () => {
-    try {
-      setError("");
-
-      const response = await api.get(`/reviews/product/${productId}`);
-
-      const reviewList = Array.isArray(response.data)
-        ? response.data
-        : response.data.reviews;
-
-      if (!Array.isArray(reviewList)) {
-        throw new Error("Unexpected reviews API response.");
-      }
-
-      setReviews(reviewList);
-    } catch (err) {
-      setError(
-        err.response?.data?.message || err.message || "Could not load reviews.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [productId]);
+  // Change this number to load the reviews again.
+  const [reloadKey, setReloadKey] = useState(0);
+  const reload = () => setReloadKey((key) => key + 1);
 
   useEffect(() => {
-    fetchReviews();
-  }, [fetchReviews]);
+    let ignore = false;
+
+    const loadReviews = async () => {
+      try {
+        const response = await api.get(`/reviews/product/${productId}`);
+
+        const reviewList = Array.isArray(response.data)
+          ? response.data
+          : response.data.reviews;
+
+        if (!Array.isArray(reviewList)) {
+          throw new Error("Unexpected reviews API response.");
+        }
+
+        if (!ignore) {
+          setReviews(reviewList);
+          setError("");
+        }
+      } catch (err) {
+        if (!ignore) {
+          setError(
+            err.response?.data?.message ||
+              err.message ||
+              "Could not load reviews.",
+          );
+        }
+      } finally {
+        if (!ignore) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadReviews();
+
+    return () => {
+      ignore = true;
+    };
+  }, [productId, reloadKey]);
 
   // Find the current user's review, if one exists.
   const myReview = reviews.find(
@@ -93,7 +110,7 @@ function ProductReviews({ productId }) {
       setRating(5);
       setComment("");
 
-      await fetchReviews();
+      reload();
     } catch (err) {
       setError(err.response?.data?.message || "Could not save your review.");
     } finally {
@@ -128,7 +145,7 @@ function ProductReviews({ productId }) {
 
       setMessage("Your review was deleted.");
 
-      await fetchReviews();
+      reload();
     } catch (err) {
       setError(err.response?.data?.message || "Could not delete your review.");
     }

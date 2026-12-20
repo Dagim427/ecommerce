@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import api, { getImageUrl } from "../../services/api";
@@ -37,27 +37,42 @@ function Cart() {
   const { refreshCart } = useCart();
   const { showToast } = useToast();
 
+  // Change this number to load the cart again.
+  const [reloadKey, setReloadKey] = useState(0);
+  const reload = () => setReloadKey((key) => key + 1);
+
   // Get cart items from the backend.
-  const fetchCart = useCallback(async () => {
-    try {
-      setError("");
-
-      const response = await api.get("/cart");
-
-      setItems(response.data.items ?? []);
-      setTotal(Number(response.data.total) || 0);
-    } catch (err) {
-      setError(
-        err.response?.data?.message || "Could not load your shopping cart.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
-    fetchCart();
-  }, [fetchCart]);
+    let ignore = false;
+
+    const loadCart = async () => {
+      try {
+        const response = await api.get("/cart");
+
+        if (!ignore) {
+          setItems(response.data.items ?? []);
+          setTotal(Number(response.data.total) || 0);
+          setError("");
+        }
+      } catch (err) {
+        if (!ignore) {
+          setError(
+            err.response?.data?.message || "Could not load your shopping cart.",
+          );
+        }
+      } finally {
+        if (!ignore) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadCart();
+
+    return () => {
+      ignore = true;
+    };
+  }, [reloadKey]);
 
   // Update product quantity.
   const handleQuantityChange = async (productId, nextQuantity, stock) => {
@@ -74,7 +89,7 @@ function Cart() {
         quantity: clampedQuantity,
       });
 
-      await fetchCart();
+      reload();
       await refreshCart();
     } catch (err) {
       showToast(
@@ -93,7 +108,7 @@ function Cart() {
 
       await api.delete(`/cart/${productId}`);
 
-      await fetchCart();
+      reload();
       await refreshCart();
       showToast(`${name} removed from cart`);
     } catch (err) {

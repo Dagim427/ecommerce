@@ -34,34 +34,51 @@ function AdminOrders() {
   const [cancelId, setCancelId] = useState(null);
   const [statusFilter, setStatusFilter] = useState("");
 
+  // Change this number to load the orders again.
+  const [reloadKey, setReloadKey] = useState(0);
+  const reload = () => setReloadKey((key) => key + 1);
+
   // Load all orders from the backend.
-  const fetchOrders = async () => {
-    try {
-      setError("");
-
-      const response = await api.get("/admin/orders");
-
-      const data = Array.isArray(response.data)
-        ? response.data
-        : response.data.orders;
-
-      if (!Array.isArray(data)) {
-        throw new Error("Invalid orders API response.");
-      }
-
-      setOrders(data);
-    } catch (err) {
-      setError(
-        err.response?.data?.message || err.message || "Could not load orders.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    fetchOrders();
-  }, []);
+    let ignore = false;
+
+    const loadOrders = async () => {
+      try {
+        const response = await api.get("/admin/orders");
+
+        const data = Array.isArray(response.data)
+          ? response.data
+          : response.data.orders;
+
+        if (!Array.isArray(data)) {
+          throw new Error("Invalid orders API response.");
+        }
+
+        if (!ignore) {
+          setOrders(data);
+          setError("");
+        }
+      } catch (err) {
+        if (!ignore) {
+          setError(
+            err.response?.data?.message ||
+              err.message ||
+              "Could not load orders.",
+          );
+        }
+      } finally {
+        if (!ignore) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadOrders();
+
+    return () => {
+      ignore = true;
+    };
+  }, [reloadKey]);
 
   const visibleOrders = useMemo(
     () =>
@@ -82,7 +99,7 @@ function AdminOrders() {
         `Order #${orderId} is now ${statusLabels[status].toLowerCase()}`,
       );
       setCancelId(null);
-      await fetchOrders();
+      reload();
     } catch (err) {
       showToast(
         err.response?.data?.message || "Could not update order status.",
@@ -113,7 +130,7 @@ function AdminOrders() {
       showToast(
         `Order #${orderId} marked as ${statusLabels[payment_status].toLowerCase()}`,
       );
-      await fetchOrders();
+      reload();
     } catch (err) {
       showToast(
         err.response?.data?.message || "Could not update payment status.",
@@ -152,7 +169,7 @@ function AdminOrders() {
           <button
             type="button"
             className={styles.ghostButton}
-            onClick={fetchOrders}
+            onClick={reload}
             disabled={updatingId !== null}
           >
             Refresh

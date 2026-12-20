@@ -17,33 +17,50 @@ function AdminCategories() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  const fetchCategories = async () => {
-    try {
-      const response = await api.get("/categories");
-
-      const data = Array.isArray(response.data)
-        ? response.data
-        : response.data.categories;
-
-      if (!Array.isArray(data)) {
-        throw new Error("Invalid categories response.");
-      }
-
-      setCategories(data);
-    } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          err.message ||
-          "Could not load categories.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
+  // Change this number to load the categories again.
+  const [reloadKey, setReloadKey] = useState(0);
+  const reload = () => setReloadKey((key) => key + 1);
 
   useEffect(() => {
-    fetchCategories();
-  }, []);
+    let ignore = false;
+
+    const loadCategories = async () => {
+      try {
+        const response = await api.get("/categories");
+
+        const data = Array.isArray(response.data)
+          ? response.data
+          : response.data.categories;
+
+        if (!Array.isArray(data)) {
+          throw new Error("Invalid categories response.");
+        }
+
+        if (!ignore) {
+          setCategories(data);
+          setError("");
+        }
+      } catch (err) {
+        if (!ignore) {
+          setError(
+            err.response?.data?.message ||
+              err.message ||
+              "Could not load categories.",
+          );
+        }
+      } finally {
+        if (!ignore) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadCategories();
+
+    return () => {
+      ignore = true;
+    };
+  }, [reloadKey]);
 
   const resetForm = () => {
     setName("");
@@ -78,7 +95,7 @@ function AdminCategories() {
       }
 
       resetForm();
-      await fetchCategories();
+      reload();
     } catch (err) {
       setError(err.response?.data?.message || "Could not save category.");
     } finally {
@@ -104,7 +121,7 @@ function AdminCategories() {
         resetForm();
       }
 
-      await fetchCategories();
+      reload();
     } catch (err) {
       setConfirmId(null);
       showToast(

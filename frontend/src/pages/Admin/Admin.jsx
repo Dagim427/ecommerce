@@ -85,62 +85,70 @@ function Admin() {
     };
   }, [imagePreview]);
 
+  // Change this number to load products and categories again.
+  const [reloadKey, setReloadKey] = useState(0);
+  const reload = () => setReloadKey((key) => key + 1);
+
   // Load products and categories
-  const fetchData = async (showLoading = false) => {
-    try {
-      if (showLoading) {
-        setLoading(true);
-      }
-
-      setError("");
-
-      const [productResponse, categoryResponse] = await Promise.all([
-        api.get("/products"),
-        api.get("/categories"),
-      ]);
-
-      const productList = Array.isArray(productResponse.data)
-        ? productResponse.data
-        : productResponse.data.products;
-
-      const categoryList = Array.isArray(categoryResponse.data)
-        ? categoryResponse.data
-        : categoryResponse.data.categories;
-
-      if (!Array.isArray(productList)) {
-        throw new Error("Invalid products API response.");
-      }
-
-      if (!Array.isArray(categoryList)) {
-        throw new Error("Invalid categories API response.");
-      }
-
-      setProducts(productList);
-      setCategories(categoryList);
-    } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          err.message ||
-          "Could not load admin data.",
-      );
-    } finally {
-      if (showLoading) {
-        setLoading(false);
-      }
-    }
-  };
-
-  // Load data when component mounts
   useEffect(() => {
-    fetchData(true);
-  }, []);
+    let ignore = false;
+
+    const loadData = async () => {
+      try {
+        const [productResponse, categoryResponse] = await Promise.all([
+          api.get("/products"),
+          api.get("/categories"),
+        ]);
+
+        const productList = Array.isArray(productResponse.data)
+          ? productResponse.data
+          : productResponse.data.products;
+
+        const categoryList = Array.isArray(categoryResponse.data)
+          ? categoryResponse.data
+          : categoryResponse.data.categories;
+
+        if (!Array.isArray(productList)) {
+          throw new Error("Invalid products API response.");
+        }
+
+        if (!Array.isArray(categoryList)) {
+          throw new Error("Invalid categories API response.");
+        }
+
+        if (!ignore) {
+          setProducts(productList);
+          setCategories(categoryList);
+          setError("");
+        }
+      } catch (err) {
+        if (!ignore) {
+          setError(
+            err.response?.data?.message ||
+              err.message ||
+              "Could not load admin data.",
+          );
+        }
+      } finally {
+        if (!ignore) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadData();
+
+    return () => {
+      ignore = true;
+    };
+  }, [reloadKey]);
 
   // Change tab. The product form needs fresh categories.
   const handleTabChange = (id) => {
     setTab(id);
 
     if (id === "products") {
-      fetchData();
+      reload();
     }
   };
 
@@ -314,7 +322,7 @@ function Admin() {
       }
 
       resetForm();
-      await fetchData();
+      reload();
     } catch (err) {
       setFormError(
         err.response?.data?.message || err.message || "Could not save product.",
@@ -336,7 +344,7 @@ function Admin() {
         resetForm();
       }
 
-      await fetchData();
+      reload();
     } catch (err) {
       setConfirmId(null);
       showToast(
