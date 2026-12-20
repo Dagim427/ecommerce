@@ -2,6 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../context/AuthContext";
 import { useCart } from "../../context/CartContext";
+import { getImageUrl } from "../../services/api";
 
 import styles from "./ProductCard.module.css";
 
@@ -28,11 +29,7 @@ function ProductCard({ product }) {
         <div className={styles.imageContainer}>
           {product.image_url ? (
             <img
-              src={
-                product.image_url?.startsWith("http")
-                  ? product.image_url
-                  : `http://localhost:5000${product.image_url}`
-              }
+              src={getImageUrl(product.image_url)}
               alt={product.name}
               className={styles.image}
               loading="lazy"

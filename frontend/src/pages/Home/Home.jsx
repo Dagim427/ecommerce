@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
-import api from "../../services/api";
+import api, { getImageUrl } from "../../services/api";
 import FeaturedProducts from "../../components/FeaturedProducts/FeaturedProducts";
 
 import styles from "./Home.module.css";
@@ -27,9 +27,6 @@ const trustItems = [
     icon: <path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" />,
   },
 ];
-
-const getImageUrl = (url) =>
-  url?.startsWith("http") ? url : `http://localhost:5000${url}`;
 
 function Home() {
   const [categories, setCategories] = useState([]);

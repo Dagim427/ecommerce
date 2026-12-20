@@ -1,13 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
-import api from "../../services/api";
+import api, { getImageUrl } from "../../services/api";
 import { useCart } from "../../context/CartContext";
 import { useToast } from "../../context/ToastContext";
 import styles from "./Cart.module.css";
-
-const getImageUrl = (url) =>
-  url?.startsWith("http") ? url : `http://localhost:5000${url}`;
 
 function TrashIcon() {
   return (

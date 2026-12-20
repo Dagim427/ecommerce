@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import api from "../../services/api";
+import api, { getImageUrl } from "../../services/api";
 import { useToast } from "../../context/ToastContext";
 import styles from "./Admin.module.css";
 
@@ -20,9 +20,6 @@ const emptyForm = {
   stock: "",
   category_id: "",
 };
-
-const getImageUrl = (url) =>
-  url?.startsWith("http") ? url : `http://localhost:5000${url}`;
 
 function StockBadge({ stock }) {
   const amount = Number(stock);
