@@ -90,3 +90,13 @@ export const deleteProduct = async (id) => {
 
   return result.affectedRows;
 };
+
+// Get only the id and stock of one product (used by cart and checkout rules).
+export const getProductStock = async (id) => {
+  const [rows] = await db.execute(
+    "SELECT id, stock FROM products WHERE id = ?",
+    [id],
+  );
+
+  return rows[0] || null;
+};

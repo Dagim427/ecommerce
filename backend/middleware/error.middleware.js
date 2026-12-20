@@ -1,0 +1,31 @@
+import { AppError } from "../utils/AppError.js";
+
+// Unknown API address
+export const notFound = (req, res) => {
+  res.status(404).json({ message: "Route not found" });
+};
+
+
+export const errorHandler = (error, req, res, next) => {
+  if (res.headersSent) {
+    return next(error);
+  }
+
+  // Errors we expect, for example "Product not found"
+  if (error instanceof AppError) {
+    return res.status(error.statusCode).json({ message: error.message });
+  }
+
+  if (error.type === "entity.too.large") {
+    return res.status(413).json({ message: "Request is too large" });
+  }
+
+  if (error instanceof SyntaxError && error.status === 400) {
+    return res.status(400).json({ message: "Invalid JSON in request" });
+  }
+
+  // Anything else is a bug or a database problem. Never show details.
+  console.error("Unexpected error:", error.message);
+
+  res.status(500).json({ message: "Server error" });
+};

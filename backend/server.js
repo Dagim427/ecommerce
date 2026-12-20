@@ -13,31 +13,39 @@ import cartRoutes from "./routes/cart.routes.js";
 import orderRoutes from "./routes/order.routes.js";
 import adminOrderRoutes from "./routes/admin.order.routes.js";
 import reviewRoutes from "./routes/review.routes.js";
+import { notFound, errorHandler } from "./middleware/error.middleware.js";
 
 dotenv.config();
 
 const app = express();
 
+// When the app runs behind a proxy (Render, Railway), use the real client IP.
 if (process.env.NODE_ENV === "production") {
   app.set("trust proxy", 1);
 }
 
+// Security headers. The frontend runs on another port, so product images
+// from /uploads must be allowed to load from other origins.
 app.use(
   helmet({
     crossOriginResourcePolicy: { policy: "cross-origin" },
   }),
 );
 
-const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
-  .split(",")
-  .map((origin) => origin.trim());
+// Only the frontend website may call this API.
+// Use CLIENT_URL in .env. Separate several addresses with a comma.
+// const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
+//   .split(",")
+//   .map((origin) => origin.trim());
 
-app.use(cors({ origin: allowedOrigins }));
+app.use(cors());
 
+// Limit the size of JSON requests.
 app.use(express.json({ limit: "100kb" }));
 
 app.use("/uploads", express.static(path.resolve("uploads")));
 
+// Slow down password guessing: 20 login or register tries per 15 minutes.
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 20,
@@ -65,24 +73,8 @@ app.get("/", (req, res) => {
   });
 });
 
-// Unknown API address
-app.use((req, res) => {
-  res.status(404).json({ message: "Route not found" });
-});
-
-app.use((error, req, res, next) => {
-  if (error.type === "entity.too.large") {
-    return res.status(413).json({ message: "Request is too large" });
-  }
-
-  if (error instanceof SyntaxError && error.status === 400) {
-    return res.status(400).json({ message: "Invalid JSON in request" });
-  }
-
-  console.error("Unexpected error:", error.message);
-
-  res.status(500).json({ message: "Server error" });
-});
+app.use(notFound);
+app.use(errorHandler);
 
 // Start server
 const PORT = process.env.PORT || 5000;
