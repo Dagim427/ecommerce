@@ -19,6 +19,16 @@ export const register = async (req, res) => {
       });
     }
 
+    if (
+      typeof name !== "string" ||
+      typeof email !== "string" ||
+      typeof password !== "string"
+    ) {
+      return res.status(400).json({
+        message: "Name, email and password must be text",
+      });
+    }
+
     const cleanName = name.trim();
     const cleanEmail = email.trim().toLowerCase();
 
@@ -31,6 +41,13 @@ export const register = async (req, res) => {
     if (password.length < 8) {
       return res.status(400).json({
         message: "Password must be at least 8 characters",
+      });
+    }
+
+    // bcrypt only reads the first 72 characters
+    if (password.length > 72) {
+      return res.status(400).json({
+        message: "Password must be 72 characters or fewer",
       });
     }
 
@@ -84,6 +101,12 @@ export const login = async (req, res) => {
       });
     }
 
+    if (typeof email !== "string" || typeof password !== "string") {
+      return res.status(400).json({
+        message: "Email and password must be text",
+      });
+    }
+    
     const cleanEmail = email.trim().toLowerCase();
 
     const user = await findUserByEmail(cleanEmail);

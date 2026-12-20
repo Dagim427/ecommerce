@@ -1,5 +1,7 @@
 import express from "express";
 import cors from "cors";
+import helmet from "helmet";
+import { rateLimit } from "express-rate-limit";
 import dotenv from "dotenv";
 import path from "path";
 
@@ -15,11 +17,39 @@ import reviewRoutes from "./routes/review.routes.js";
 dotenv.config();
 
 const app = express();
+
+if (process.env.NODE_ENV === "production") {
+  app.set("trust proxy", 1);
+}
+
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: "cross-origin" },
+  }),
+);
+
+const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
+  .split(",")
+  .map((origin) => origin.trim());
+
+app.use(cors({ origin: allowedOrigins }));
+
+app.use(express.json({ limit: "100kb" }));
+
 app.use("/uploads", express.static(path.resolve("uploads")));
 
-app.use(cors());
-app.use(express.json());
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    message: "Too many attempts. Please try again in 15 minutes.",
+  },
+});
 
+app.use("/api/auth/login", authLimiter);
+app.use("/api/auth/register", authLimiter);
 
 app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
@@ -33,6 +63,25 @@ app.get("/", (req, res) => {
   res.json({
     message: "E-commerce API is running!",
   });
+});
+
+// Unknown API address
+app.use((req, res) => {
+  res.status(404).json({ message: "Route not found" });
+});
+
+app.use((error, req, res, next) => {
+  if (error.type === "entity.too.large") {
+    return res.status(413).json({ message: "Request is too large" });
+  }
+
+  if (error instanceof SyntaxError && error.status === 400) {
+    return res.status(400).json({ message: "Invalid JSON in request" });
+  }
+
+  console.error("Unexpected error:", error.message);
+
+  res.status(500).json({ message: "Server error" });
 });
 
 // Start server

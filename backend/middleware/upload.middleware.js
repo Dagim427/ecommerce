@@ -19,11 +19,21 @@ const storage = multer.diskStorage({
   },
 });
 
+// Allow only these file endings, and only when the file type matches.
+const allowedTypes = {
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".png": "image/png",
+  ".webp": "image/webp",
+};
+
 const fileFilter = (_req, file, cb) => {
-  if (file.mimetype && file.mimetype.startsWith("image/")) {
+  const ext = path.extname(file.originalname).toLowerCase();
+
+  if (allowedTypes[ext] === file.mimetype) {
     cb(null, true);
   } else {
-    cb(new Error("Only image files are allowed."));
+    cb(new Error("Only JPG, PNG or WEBP images are allowed."));
   }
 };
 
