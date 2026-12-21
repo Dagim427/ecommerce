@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import api from "../services/api";
+import { loginUser, registerUser } from "../services/authService";
 import { AuthContext } from "./AuthContext";
 
 export function AuthProvider({ children }) {
@@ -15,17 +15,11 @@ export function AuthProvider({ children }) {
   });
 
   // Register a new user.
-  const register = async (userData) => {
-    const response = await api.post("/auth/register", userData);
-
-    return response.data;
-  };
+  const register = (userData) => registerUser(userData);
 
   // Login an existing user.
   const login = async (credentials) => {
-    const response = await api.post("/auth/login", credentials);
-
-    const { token, user } = response.data;
+    const { token, user } = await loginUser(credentials);
 
     localStorage.setItem("token", token);
     localStorage.setItem("user", JSON.stringify(user));

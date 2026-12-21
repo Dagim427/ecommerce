@@ -1,66 +1,25 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
-import api from "../../services/api";
+import {
+  createCategory,
+  deleteCategory,
+  updateCategory,
+} from "../../services/categoryService";
+import { useCategories } from "../../hooks/useProducts";
 import { useToast } from "../../context/ToastContext";
 import styles from "../../pages/Admin/Admin.module.css";
 
 function AdminCategories() {
   const { showToast } = useToast();
 
-  const [categories, setCategories] = useState([]);
+  const { data: categories, loading, error: loadError, reload } = useCategories();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [editingId, setEditingId] = useState(null);
   const [confirmId, setConfirmId] = useState(null);
 
-  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-
-  // Change this number to load the categories again.
-  const [reloadKey, setReloadKey] = useState(0);
-  const reload = () => setReloadKey((key) => key + 1);
-
-  useEffect(() => {
-    let ignore = false;
-
-    const loadCategories = async () => {
-      try {
-        const response = await api.get("/categories");
-
-        const data = Array.isArray(response.data)
-          ? response.data
-          : response.data.categories;
-
-        if (!Array.isArray(data)) {
-          throw new Error("Invalid categories response.");
-        }
-
-        if (!ignore) {
-          setCategories(data);
-          setError("");
-        }
-      } catch (err) {
-        if (!ignore) {
-          setError(
-            err.response?.data?.message ||
-              err.message ||
-              "Could not load categories.",
-          );
-        }
-      } finally {
-        if (!ignore) {
-          setLoading(false);
-        }
-      }
-    };
-
-    loadCategories();
-
-    return () => {
-      ignore = true;
-    };
-  }, [reloadKey]);
 
   const resetForm = () => {
     setName("");
@@ -87,10 +46,10 @@ function AdminCategories() {
       setSaving(true);
 
       if (editingId) {
-        await api.put(`/categories/${editingId}`, categoryData);
+        await updateCategory(editingId, categoryData);
         showToast("Category updated");
       } else {
-        await api.post("/categories", categoryData);
+        await createCategory(categoryData);
         showToast("Category added");
       }
 
@@ -112,7 +71,7 @@ function AdminCategories() {
 
   const handleDelete = async (categoryId) => {
     try {
-      await api.delete(`/categories/${categoryId}`);
+      await deleteCategory(categoryId);
 
       showToast("Category deleted");
       setConfirmId(null);
@@ -137,9 +96,9 @@ function AdminCategories() {
         <h2>{editingId ? "Edit category" : "Add category"}</h2>
 
         <form onSubmit={handleSubmit} className={styles.stackForm}>
-          {error && (
+          {(error || loadError) && (
             <p className={styles.error} role="alert">
-              {error}
+              {error || loadError}
             </p>
           )}
 

@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
-import api, { getImageUrl } from "../../services/api";
+import { getImageUrl } from "../../services/api";
+import { removeCartItem, updateCartItem } from "../../services/cartService";
+import { useCartItems } from "../../hooks/useCartItems";
 import { useCart } from "../../context/CartContext";
 import { useToast } from "../../context/ToastContext";
 import styles from "./Cart.module.css";
@@ -25,54 +27,17 @@ function TrashIcon() {
 }
 
 function Cart() {
-  const [items, setItems] = useState([]);
-  const [total, setTotal] = useState(0);
+  const { data, loading, error, reload } = useCartItems(
+    "Could not load your shopping cart.",
+  );
+  const { items, total } = data;
 
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
   const [updatingId, setUpdatingId] = useState(null);
   const [removingId, setRemovingId] = useState(null);
 
   const navigate = useNavigate();
   const { refreshCart } = useCart();
   const { showToast } = useToast();
-
-  // Change this number to load the cart again.
-  const [reloadKey, setReloadKey] = useState(0);
-  const reload = () => setReloadKey((key) => key + 1);
-
-  // Get cart items from the backend.
-  useEffect(() => {
-    let ignore = false;
-
-    const loadCart = async () => {
-      try {
-        const response = await api.get("/cart");
-
-        if (!ignore) {
-          setItems(response.data.items ?? []);
-          setTotal(Number(response.data.total) || 0);
-          setError("");
-        }
-      } catch (err) {
-        if (!ignore) {
-          setError(
-            err.response?.data?.message || "Could not load your shopping cart.",
-          );
-        }
-      } finally {
-        if (!ignore) {
-          setLoading(false);
-        }
-      }
-    };
-
-    loadCart();
-
-    return () => {
-      ignore = true;
-    };
-  }, [reloadKey]);
 
   // Update product quantity.
   const handleQuantityChange = async (productId, nextQuantity, stock) => {
@@ -85,9 +50,7 @@ function Cart() {
     try {
       setUpdatingId(productId);
 
-      await api.put(`/cart/${productId}`, {
-        quantity: clampedQuantity,
-      });
+      await updateCartItem(productId, clampedQuantity);
 
       reload();
       await refreshCart();
@@ -106,7 +69,7 @@ function Cart() {
     try {
       setRemovingId(productId);
 
-      await api.delete(`/cart/${productId}`);
+      await removeCartItem(productId);
 
       reload();
       await refreshCart();

@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
-import api from "../../services/api";
+import { useCategories, useProducts } from "../../hooks/useProducts";
 import ProductCard from "../../components/ProductCard/ProductCard";
 import styles from "./Products.module.css";
 
@@ -9,17 +9,19 @@ function Products() {
   const [searchParams] = useSearchParams();
   const searchFromUrl = searchParams.get("search") || "";
 
-  const [products, setProducts] = useState([]);
-  const [categories, setCategories] = useState([]);
+  const productData = useProducts();
+  const categoryData = useCategories();
+
+  const products = productData.data;
+  const categories = categoryData.data;
+  const loading = productData.loading || categoryData.loading;
+  const error = productData.error || categoryData.error;
 
   const [search, setSearch] = useState(searchParams.get("search") || "");
 
   const [category, setCategory] = useState(searchParams.get("category") || "");
 
   const [sort, setSort] = useState("");
-
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
 
   // Update the search box when the navbar search is used.
   const [lastUrlSearch, setLastUrlSearch] = useState(searchFromUrl);
@@ -28,49 +30,6 @@ function Products() {
     setLastUrlSearch(searchFromUrl);
     setSearch(searchFromUrl);
   }
-
-  // Fetch products and categories.
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        setError("");
-
-        const [productResponse, categoryResponse] = await Promise.all([
-          api.get("/products"),
-          api.get("/categories"),
-        ]);
-
-        const productList = Array.isArray(productResponse.data)
-          ? productResponse.data
-          : productResponse.data.products;
-
-        const categoryList = Array.isArray(categoryResponse.data)
-          ? categoryResponse.data
-          : categoryResponse.data.categories;
-
-        if (!Array.isArray(productList)) {
-          throw new Error("Invalid products API response.");
-        }
-
-        if (!Array.isArray(categoryList)) {
-          throw new Error("Invalid categories API response.");
-        }
-
-        setProducts(productList);
-        setCategories(categoryList);
-      } catch (err) {
-        setError(
-          err.response?.data?.message ||
-            err.message ||
-            "Could not load products.",
-        );
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
-  }, []);
 
   // Search, filter and sort products.
   const filteredProducts = useMemo(() => {

@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 
-import api from "../../services/api";
+import { useOrderDetails, useOrders } from "../../hooks/useOrders";
 import styles from "./Orders.module.css";
 
 // Order stages shown in the progress bar.
@@ -24,9 +24,12 @@ const formatDate = (value) =>
 
 function OrderCard({ order }) {
   const [open, setOpen] = useState(false);
-  const [details, setDetails] = useState(null);
-  const [loadingDetails, setLoadingDetails] = useState(false);
-  const [detailsError, setDetailsError] = useState("");
+  const {
+    details,
+    loading: loadingDetails,
+    error: detailsError,
+    load,
+  } = useOrderDetails(order.id);
 
   const status = order.status;
   const cancelled = status === "cancelled";
@@ -34,29 +37,9 @@ function OrderCard({ order }) {
   const paid = order.payment_status === "paid";
 
   // Load the products of this order the first time it is opened.
-  const toggleDetails = async () => {
-    const willOpen = !open;
-
-    setOpen(willOpen);
-
-    if (!willOpen || details) {
-      return;
-    }
-
-    try {
-      setLoadingDetails(true);
-      setDetailsError("");
-
-      const response = await api.get(`/orders/${order.id}`);
-
-      setDetails(response.data);
-    } catch (err) {
-      setDetailsError(
-        err.response?.data?.message || "Could not load order details.",
-      );
-    } finally {
-      setLoadingDetails(false);
-    }
+  const toggleDetails = () => {
+    if (!open) load();
+    setOpen(!open);
   };
 
   return (
@@ -149,37 +132,7 @@ function OrderCard({ order }) {
 }
 
 function Orders() {
-  const [orders, setOrders] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    const fetchOrders = async () => {
-      try {
-        const response = await api.get("/orders");
-
-        const orderList = Array.isArray(response.data)
-          ? response.data
-          : response.data.orders;
-
-        if (!Array.isArray(orderList)) {
-          throw new Error("Unexpected orders API response.");
-        }
-
-        setOrders(orderList);
-      } catch (err) {
-        setError(
-          err.response?.data?.message ||
-            err.message ||
-            "Could not load your orders.",
-        );
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchOrders();
-  }, []);
+  const { data: orders, loading, error } = useOrders();
 
   if (loading) {
     return (

@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
-import api, { getImageUrl } from "../../services/api";
+import { getImageUrl } from "../../services/api";
+import { useProduct } from "../../hooks/useProduct";
 import { useAuth } from "../../context/AuthContext";
 import { useCart } from "../../context/CartContext";
 import ProductReviews from "../../components/ProductReviews/ProductReviews";
@@ -15,52 +16,23 @@ function ProductDetails() {
   const { isAuthenticated } = useAuth();
   const { addToCart } = useCart();
 
-  const [product, setProduct] = useState(null);
-  const [quantity, setQuantity] = useState(1);
+  const { data: product, loading, error } = useProduct(id);
 
-  const [loading, setLoading] = useState(true);
+  // The quantity starts at 1 again for another product.
+  const [picked, setPicked] = useState({ id, quantity: 1 });
+  const quantity = picked.id === id ? picked.quantity : 1;
+  const setQuantity = (next) => setPicked({ id, quantity: next });
+
   const [adding, setAdding] = useState(false);
-  const [error, setError] = useState("");
-
-  // Load product information.
-  useEffect(() => {
-    const fetchProduct = async () => {
-      try {
-        setLoading(true);
-        setError("");
-
-        const response = await api.get(`/products/${id}`);
-
-        const data = response.data.product || response.data;
-
-        if (!data || !data.id) {
-          throw new Error("Product not found.");
-        }
-
-        setProduct(data);
-        setQuantity(1);
-      } catch (err) {
-        setError(
-          err.response?.data?.message ||
-            err.message ||
-            "Could not load product.",
-        );
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchProduct();
-  }, [id]);
 
   // Increase quantity.
   const increaseQuantity = () => {
-    setQuantity((previous) => Math.min(previous + 1, Number(product.stock)));
+    setQuantity(Math.min(quantity + 1, Number(product.stock)));
   };
 
   // Decrease quantity.
   const decreaseQuantity = () => {
-    setQuantity((previous) => Math.max(previous - 1, 1));
+    setQuantity(Math.max(quantity - 1, 1));
   };
 
   // Add product to shopping cart. The toast message comes from CartContext.

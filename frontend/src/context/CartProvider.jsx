@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 
-import api from "../services/api";
+import { addCartItem, getCart } from "../services/cartService";
 import { CartContext } from "./CartContext";
 import { useAuth } from "./AuthContext";
 import { useToast } from "./ToastContext";
 
 // Ask the backend how many items are in the cart.
 const loadCartCount = async () => {
-  const response = await api.get("/cart");
-  const items = response.data.items || [];
+  const { items } = await getCart();
 
   return items.reduce((sum, item) => sum + Number(item.quantity), 0);
 };
@@ -62,7 +61,7 @@ export function CartProvider({ children }) {
   // Add one product to the cart. Returns true when it worked.
   const addToCart = async (product, quantity = 1) => {
     try {
-      await api.post("/cart", { product_id: product.id, quantity });
+      await addCartItem(product.id, quantity);
       await refreshCart();
       showToast(`${product.name} added to cart`);
       return true;

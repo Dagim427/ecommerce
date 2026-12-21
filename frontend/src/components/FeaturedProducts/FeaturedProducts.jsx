@@ -1,44 +1,15 @@
-import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
-import api from "../../services/api";
+import { useProducts } from "../../hooks/useProducts";
 import ProductCard from "../ProductCard/ProductCard";
 
 import styles from "./FeaturedProducts.module.css";
 
 function FeaturedProducts() {
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const { data, loading, error } = useProducts();
 
-  useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        const response = await api.get("/products");
-
-        const data = Array.isArray(response.data)
-          ? response.data
-          : response.data.products;
-
-        if (!Array.isArray(data)) {
-          throw new Error("Invalid products response.");
-        }
-
-        // Show the first four products as featured products.
-        setProducts(data.slice(0, 5));
-      } catch (err) {
-        setError(
-          err.response?.data?.message ||
-            err.message ||
-            "Could not load featured products.",
-        );
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchProducts();
-  }, []);
+  // Show the first five products as featured products.
+  const products = data.slice(0, 5);
 
   return (
     <section className={styles.featured}>

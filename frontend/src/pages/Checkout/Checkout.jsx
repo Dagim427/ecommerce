@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
-import api from "../../services/api";
+import { checkout } from "../../services/orderService";
+import { useCartItems } from "../../hooks/useCartItems";
 import { useCart } from "../../context/CartContext";
 
 import styles from "./Checkout.module.css";
@@ -12,8 +13,8 @@ function Checkout() {
   const navigate = useNavigate();
   const { refreshCart } = useCart();
 
-  const [cart, setCart] = useState([]);
-  const [total, setTotal] = useState(0);
+  const { data, loading, error: loadError } = useCartItems();
+  const { items: cart, total } = data;
 
   const [step, setStep] = useState(1);
   const [shippingAddress, setShippingAddress] = useState("");
@@ -21,41 +22,21 @@ function Checkout() {
 
   const [placedOrder, setPlacedOrder] = useState(null);
 
-  const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    const fetchCart = async () => {
-      try {
-        const response = await api.get("/cart");
-
-        setCart(response.data.items || []);
-        setTotal(Number(response.data.total) || 0);
-      } catch (err) {
-        setError(err.response?.data?.message || "Could not load your cart.");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchCart();
-  }, []);
 
   const placeOrder = async () => {
     try {
       setSubmitting(true);
       setError("");
 
-      const response = await api.post("/orders/checkout", {
-        shipping_address: shippingAddress.trim(),
-      });
+      const order = await checkout(shippingAddress.trim());
 
       await refreshCart();
 
       setPlacedOrder({
-        id: response.data.order?.orderId,
-        total: Number(response.data.order?.totalAmount) || total,
+        id: order?.orderId,
+        total: Number(order?.totalAmount) || total,
       });
     } catch (err) {
       setError(
@@ -168,7 +149,9 @@ function Checkout() {
     <main className={styles.checkoutPage}>
       <h1>Checkout</h1>
 
-      {cart.length === 0 ? (
+      {loadError ? (
+        <p className={styles.error}>{loadError}</p>
+      ) : cart.length === 0 ? (
         <div className={styles.emptyCart}>
           <h2>Your cart is empty</h2>
           <p>Add products before you check out.</p>

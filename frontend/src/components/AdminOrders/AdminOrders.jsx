@@ -1,6 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
-import api from "../../services/api";
+import {
+  updateOrderStatus,
+  updatePaymentStatus,
+} from "../../services/adminOrderService";
+import { useAdminOrders } from "../../hooks/useAdminOrders";
 import { useToast } from "../../context/ToastContext";
 import styles from "../../pages/Admin/Admin.module.css";
 
@@ -27,58 +31,11 @@ const statusLabels = {
 function AdminOrders() {
   const { showToast } = useToast();
 
-  const [orders, setOrders] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const { data: orders, loading, error, reload } = useAdminOrders();
+
   const [updatingId, setUpdatingId] = useState(null);
   const [cancelId, setCancelId] = useState(null);
   const [statusFilter, setStatusFilter] = useState("");
-
-  // Change this number to load the orders again.
-  const [reloadKey, setReloadKey] = useState(0);
-  const reload = () => setReloadKey((key) => key + 1);
-
-  // Load all orders from the backend.
-  useEffect(() => {
-    let ignore = false;
-
-    const loadOrders = async () => {
-      try {
-        const response = await api.get("/admin/orders");
-
-        const data = Array.isArray(response.data)
-          ? response.data
-          : response.data.orders;
-
-        if (!Array.isArray(data)) {
-          throw new Error("Invalid orders API response.");
-        }
-
-        if (!ignore) {
-          setOrders(data);
-          setError("");
-        }
-      } catch (err) {
-        if (!ignore) {
-          setError(
-            err.response?.data?.message ||
-              err.message ||
-              "Could not load orders.",
-          );
-        }
-      } finally {
-        if (!ignore) {
-          setLoading(false);
-        }
-      }
-    };
-
-    loadOrders();
-
-    return () => {
-      ignore = true;
-    };
-  }, [reloadKey]);
 
   const visibleOrders = useMemo(
     () =>
@@ -93,7 +50,7 @@ function AdminOrders() {
     setUpdatingId(orderId);
 
     try {
-      await api.patch(`/admin/orders/${orderId}/status`, { status });
+      await updateOrderStatus(orderId, status);
 
       showToast(
         `Order #${orderId} is now ${statusLabels[status].toLowerCase()}`,
@@ -125,7 +82,7 @@ function AdminOrders() {
     setUpdatingId(orderId);
 
     try {
-      await api.patch(`/admin/orders/${orderId}/payment`, { payment_status });
+      await updatePaymentStatus(orderId, payment_status);
 
       showToast(
         `Order #${orderId} marked as ${statusLabels[payment_status].toLowerCase()}`,

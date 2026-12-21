@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
-import api, { getImageUrl } from "../../services/api";
+import { getImageUrl } from "../../services/api";
+import { useCategories, useProducts } from "../../hooks/useProducts";
 import FeaturedProducts from "../../components/FeaturedProducts/FeaturedProducts";
 
 import styles from "./Home.module.css";
@@ -29,49 +29,11 @@ const trustItems = [
 ];
 
 function Home() {
-  const [categories, setCategories] = useState([]);
-  const [heroProducts, setHeroProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { data: categories, loading } = useCategories();
+  const { data: products } = useProducts();
 
-  useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        const response = await api.get("/categories");
-
-        const data = Array.isArray(response.data)
-          ? response.data
-          : response.data.categories;
-
-        if (Array.isArray(data)) {
-          setCategories(data);
-        }
-      } catch (error) {
-        console.error("Could not load categories:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    // Use real product photos in the hero.
-    const fetchHeroProducts = async () => {
-      try {
-        const response = await api.get("/products");
-
-        const data = Array.isArray(response.data)
-          ? response.data
-          : response.data.products;
-
-        if (Array.isArray(data)) {
-          setHeroProducts(data.filter((item) => item.image_url).slice(0, 3));
-        }
-      } catch (error) {
-        console.error("Could not load hero products:", error);
-      }
-    };
-
-    fetchCategories();
-    fetchHeroProducts();
-  }, []);
+  // Use real product photos in the hero.
+  const heroProducts = products.filter((item) => item.image_url).slice(0, 3);
 
   const scrollToCategories = () => {
     document

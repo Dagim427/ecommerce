@@ -7,6 +7,7 @@ export const getReviewsByProductId = async (productId, pagination = null) => {
     `SELECT
             reviews.id,
             reviews.product_id,
+            reviews.user_id,
             reviews.rating,
             reviews.comment,
             reviews.created_at,

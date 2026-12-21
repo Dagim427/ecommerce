@@ -1,6 +1,11 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
-import api from "../../services/api";
+import {
+  createReview,
+  deleteReview,
+  updateReview,
+} from "../../services/reviewService";
+import { useReviews } from "../../hooks/useReviews";
 import { useAuth } from "../../context/AuthContext";
 
 import styles from "./ProductReviews.module.css";
@@ -8,60 +13,19 @@ import styles from "./ProductReviews.module.css";
 function ProductReviews({ productId }) {
   const { user, isAuthenticated } = useAuth();
 
-  const [reviews, setReviews] = useState([]);
+  const {
+    data: reviews,
+    loading,
+    error: loadError,
+    reload,
+  } = useReviews(productId);
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
 
   const [editingId, setEditingId] = useState(null);
-  const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-
-  // Change this number to load the reviews again.
-  const [reloadKey, setReloadKey] = useState(0);
-  const reload = () => setReloadKey((key) => key + 1);
-
-  useEffect(() => {
-    let ignore = false;
-
-    const loadReviews = async () => {
-      try {
-        const response = await api.get(`/reviews/product/${productId}`);
-
-        const reviewList = Array.isArray(response.data)
-          ? response.data
-          : response.data.reviews;
-
-        if (!Array.isArray(reviewList)) {
-          throw new Error("Unexpected reviews API response.");
-        }
-
-        if (!ignore) {
-          setReviews(reviewList);
-          setError("");
-        }
-      } catch (err) {
-        if (!ignore) {
-          setError(
-            err.response?.data?.message ||
-              err.message ||
-              "Could not load reviews.",
-          );
-        }
-      } finally {
-        if (!ignore) {
-          setLoading(false);
-        }
-      }
-    };
-
-    loadReviews();
-
-    return () => {
-      ignore = true;
-    };
-  }, [productId, reloadKey]);
 
   // Find the current user's review, if one exists.
   const myReview = reviews.find(
@@ -97,11 +61,11 @@ function ProductReviews({ productId }) {
       };
 
       if (editingId) {
-        await api.put(`/reviews/${editingId}`, reviewData);
+        await updateReview(editingId, reviewData);
 
         setMessage("Your review was updated.");
       } else {
-        await api.post(`/reviews/product/${productId}`, reviewData);
+        await createReview(productId, reviewData);
 
         setMessage("Your review was submitted.");
       }
@@ -137,7 +101,7 @@ function ProductReviews({ productId }) {
       setError("");
       setMessage("");
 
-      await api.delete(`/reviews/${reviewId}`);
+      await deleteReview(reviewId);
 
       setEditingId(null);
       setRating(5);
@@ -166,7 +130,9 @@ function ProductReviews({ productId }) {
         <p>Loading reviews...</p>
       ) : (
         <>
-          {error && <p className={styles.error}>{error}</p>}
+          {(error || loadError) && (
+            <p className={styles.error}>{error || loadError}</p>
+          )}
 
           {message && <p className={styles.success}>{message}</p>}
 
@@ -177,7 +143,7 @@ function ProductReviews({ productId }) {
               reviews.map((review) => (
                 <article key={review.id} className={styles.reviewCard}>
                   <div className={styles.reviewHeader}>
-                    <strong>{review.user_name || "Customer"}</strong>
+                    <strong>{review.customer_name || "Customer"}</strong>
 
                     <span className={styles.stars}>
                       {"★".repeat(Number(review.rating))}
