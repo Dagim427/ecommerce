@@ -132,7 +132,28 @@ const authLimiter = rateLimit({
   },
 });
 
+// A second limit for login only, counted per email address (10 wrong
+// passwords per 15 minutes). The limit above counts per IP address, and a
+// person who calls the API directly can fake that address. The email cannot
+// be faked: guessing the password of one account is stopped here. Correct
+// logins are not counted.
+const loginEmailLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skipSuccessfulRequests: true,
+  skip: () => env.NODE_ENV === "test",
+  keyGenerator: (req) =>
+    `login:${String(req.body?.email ?? "").trim().toLowerCase().slice(0, 150)}`,
+  validate: { keyGeneratorIpFallback: false },
+  message: {
+    message: "Too many failed attempts for this account. Please try again in 15 minutes.",
+  },
+});
+
 app.use("/api/auth/login", authLimiter);
+app.use("/api/auth/login", loginEmailLimiter);
 app.use("/api/auth/register", authLimiter);
 
 app.use("/api/auth", authRoutes);

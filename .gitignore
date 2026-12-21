@@ -19,4 +19,4 @@ backend/dist/
 .DS_Store
 
 backend/uploads/*
-!uploads/.gitkeep
+!backend/uploads/.gitkeep
