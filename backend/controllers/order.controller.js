@@ -33,3 +33,13 @@ export const getSingleOrder = async (req, res) => {
 
   res.status(200).json(order);
 };
+
+// Cancel one of my orders (only while it is pending)
+export const cancelOrder = async (req, res) => {
+  await orderService.cancelMyOrder(req.user.id, req.params.id);
+
+  res.status(200).json({
+    message: "Order cancelled",
+    status: "cancelled",
+  });
+};

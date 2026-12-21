@@ -1,7 +1,10 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
+import { useToast } from "../../context/ToastContext";
 import { useOrderDetails, useOrders } from "../../hooks/useOrders";
+import { getErrorMessage } from "../../services/getList";
+import { cancelOrder } from "../../services/orderService";
 import styles from "./Orders.module.css";
 
 // Order stages shown in the progress bar.
@@ -22,8 +25,11 @@ const formatDate = (value) =>
     day: "numeric",
   });
 
-function OrderCard({ order }) {
+function OrderCard({ order, onChanged }) {
+  const { showToast } = useToast();
   const [open, setOpen] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
   const {
     details,
     loading: loadingDetails,
@@ -36,10 +42,28 @@ function OrderCard({ order }) {
   const currentStage = stages.indexOf(status);
   const paid = order.payment_status === "paid";
 
+  // A customer can cancel only while the store has not started on the order.
+  const canCancel = status === "pending";
+
   // Load the products of this order the first time it is opened.
   const toggleDetails = () => {
     if (!open) load();
     setOpen(!open);
+  };
+
+  const handleCancel = async () => {
+    try {
+      setCancelling(true);
+      await cancelOrder(order.id);
+      showToast(`Order #${order.id} was cancelled`);
+    } catch (err) {
+      showToast(getErrorMessage(err, "Could not cancel the order."), "error");
+    } finally {
+      setCancelling(false);
+      setConfirming(false);
+      // Load the list again: the status may have changed in the meantime.
+      onChanged();
+    }
   };
 
   return (
@@ -94,6 +118,41 @@ function OrderCard({ order }) {
         {open ? "Hide details" : "View details"}
       </button>
 
+      {canCancel &&
+        (confirming ? (
+          <div className={styles.cancelBox} role="group">
+            <p>Cancel this order? The items go back to the store.</p>
+
+            <div className={styles.cancelActions}>
+              <button
+                type="button"
+                className={styles.cancelConfirm}
+                onClick={handleCancel}
+                disabled={cancelling}
+              >
+                {cancelling ? "Cancelling..." : "Yes, cancel order"}
+              </button>
+
+              <button
+                type="button"
+                className={styles.keepButton}
+                onClick={() => setConfirming(false)}
+                disabled={cancelling}
+              >
+                Keep order
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button
+            type="button"
+            className={styles.cancelButton}
+            onClick={() => setConfirming(true)}
+          >
+            Cancel order
+          </button>
+        ))}
+
       {open && (
         <div className={styles.details}>
           {loadingDetails && <p className={styles.muted}>Loading details...</p>}
@@ -132,7 +191,7 @@ function OrderCard({ order }) {
 }
 
 function Orders() {
-  const { data: orders, loading, error } = useOrders();
+  const { data: orders, loading, error, reload } = useOrders();
 
   if (loading) {
     return (
@@ -166,7 +225,7 @@ function Orders() {
       ) : (
         <div className={styles.orderList}>
           {orders.map((order) => (
-            <OrderCard key={order.id} order={order} />
+            <OrderCard key={order.id} order={order} onChanged={reload} />
           ))}
         </div>
       )}

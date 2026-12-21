@@ -25,13 +25,15 @@ const removeImageIfUnused = async (imageUrl) => {
   }
 };
 
-// All products. Pass { page, limit } to get one page.
+// Products. The query can hold search, category, sort, page and limit.
+// Without page and limit the whole (filtered) list is returned.
 export const listProducts = async (query) => {
   const pagination = getPagination(query);
+  const filters = { search: query?.search, category: query?.category };
 
   const [products, total] = await Promise.all([
-    getAllProducts(pagination),
-    pagination ? countProducts() : null,
+    getAllProducts(pagination, filters, query?.sort),
+    pagination ? countProducts(filters) : null,
   ]);
 
   return { products, total: total ?? products.length, pagination };

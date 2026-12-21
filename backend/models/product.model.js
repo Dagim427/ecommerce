@@ -1,9 +1,48 @@
 import db from "../config/database.js";
 import { limitSql } from "../utils/pagination.js";
+import { escapeLike } from "../utils/sql.js";
 
-// GET ALL PRODUCTS
-export const getAllProducts = async (pagination = null) => {
-  const [rows] = await db.execute(`
+// The only ways a product list can be sorted. The sort name from the request
+// is looked up here, so user text never goes into the SQL.
+const SORT_SQL = {
+  newest: "p.created_at DESC, p.id DESC",
+  price_asc: "p.price ASC, p.id DESC",
+  price_desc: "p.price DESC, p.id DESC",
+};
+
+// WHERE part for the search and the category filter. Values go in as
+// parameters (?), never into the SQL text.
+const buildWhere = ({ search, category } = {}) => {
+  const conditions = [];
+  const params = [];
+
+  if (search) {
+    conditions.push("p.name LIKE ?");
+    params.push(`%${escapeLike(search)}%`);
+  }
+
+  if (category) {
+    conditions.push("p.category_id = ?");
+    params.push(category);
+  }
+
+  return {
+    where: conditions.length > 0 ? ` WHERE ${conditions.join(" AND ")}` : "",
+    params,
+  };
+};
+
+// GET PRODUCTS (optional search, category filter, sort and page)
+export const getAllProducts = async (
+  pagination = null,
+  filters = {},
+  sort = "newest",
+) => {
+  const { where, params } = buildWhere(filters);
+  const orderBy = SORT_SQL[sort] ?? SORT_SQL.newest;
+
+  const [rows] = await db.execute(
+    `
         SELECT
             p.id,
             p.name,
@@ -16,16 +55,23 @@ export const getAllProducts = async (pagination = null) => {
             p.created_at
         FROM products p
         LEFT JOIN categories c
-            ON p.category_id = c.id
-        ORDER BY p.created_at DESC, p.id DESC${limitSql(pagination)}
-    `);
+            ON p.category_id = c.id${where}
+        ORDER BY ${orderBy}${limitSql(pagination)}
+    `,
+    params,
+  );
 
   return rows;
 };
 
-// COUNT ALL PRODUCTS (for pagination)
-export const countProducts = async () => {
-  const [rows] = await db.execute("SELECT COUNT(*) AS total FROM products");
+// COUNT PRODUCTS THAT MATCH THE FILTERS (for pagination)
+export const countProducts = async (filters = {}) => {
+  const { where, params } = buildWhere(filters);
+
+  const [rows] = await db.execute(
+    `SELECT COUNT(*) AS total FROM products p${where}`,
+    params,
+  );
 
   return rows[0].total;
 };

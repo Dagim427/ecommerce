@@ -12,29 +12,25 @@ export const getImageUrl = (url) => {
 
 const api = axios.create({
   baseURL: API_URL,
+  // The login token is an httpOnly cookie. The browser keeps it and sends it
+  // with every request. This code never sees the token.
+  withCredentials: true,
+  headers: {
+    // The server requires this header on requests that change data. It is
+    // the protection against CSRF (see auth.middleware.js in the backend).
+    "X-Requested-With": "XMLHttpRequest",
+  },
 });
 
-// Automatically attach the login token to API requests.
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("token");
-
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-
-  return config;
-});
-
-// The login token ends after one day. Then log out and show the login page.
+// The login ends after one day. Then forget the user and show the login page.
 api.interceptors.response.use(undefined, (error) => {
   const { response, config } = error;
 
   if (
     response?.status === 401 &&
-    config.headers.Authorization &&
+    localStorage.getItem("user") &&
     !config.url.startsWith("/auth/login")
   ) {
-    localStorage.removeItem("token");
     localStorage.removeItem("user");
     window.location.assign("/login");
   }

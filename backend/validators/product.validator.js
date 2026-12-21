@@ -5,6 +5,7 @@ import {
   optionalText,
   positiveId,
 } from "./common.validator.js";
+import { paginationQuery } from "./pagination.validator.js";
 
 export const productIdParam = idParam("id", "Invalid product ID");
 
@@ -56,4 +57,35 @@ export const productBodySchema = z.object({
     .max(500, "Image URL must be 500 characters or fewer")
     .nullish()
     .transform((value) => value || null),
+});
+
+export const PRODUCT_SORTS = ["newest", "price_asc", "price_desc"];
+
+// GET /api/products?search=shoe&category=2&sort=price_asc&page=1&limit=12
+// Everything is optional. Without page and limit the full list is returned.
+export const productListQuery = paginationQuery.extend({
+  search: z
+    .string()
+    .trim()
+    .max(100, "search must be 100 characters or fewer")
+    .optional(),
+
+  category: z
+    .string()
+    .regex(/^\d+$/, "category must be a valid category ID")
+    .transform(Number)
+    .pipe(
+      z
+        .number()
+        .int("category must be a valid category ID")
+        .positive("category must be a valid category ID")
+        .max(2147483647, "category must be a valid category ID"),
+    )
+    .optional(),
+
+  sort: z
+    .enum(PRODUCT_SORTS, {
+      error: `sort must be one of: ${PRODUCT_SORTS.join(", ")}`,
+    })
+    .optional(),
 });

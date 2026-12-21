@@ -1,17 +1,32 @@
 import jwt from "jsonwebtoken";
 import { findUserById } from "../models/user.model.js";
+import { AUTH_COOKIE } from "../utils/authCookie.js";
+import { getCookie } from "../utils/cookies.js";
 
-// Verify JWT
+const SAFE_METHODS = ["GET", "HEAD", "OPTIONS"];
+
+// Verify the JWT from the httpOnly login cookie.
 export const protect = async (req, res, next) => {
-  const authHeader = req.headers.authorization;
+  const token = getCookie(req, AUTH_COOKIE);
 
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+  if (!token) {
     return res.status(401).json({
       message: "Access denied. Please login.",
     });
   }
 
-  const token = authHeader.split(" ")[1];
+  // CSRF protection. A browser sends the cookie even when another website
+  // makes the request, but another website cannot add a custom header
+  // without our CORS rules allowing it. So every request that changes data
+  // must carry this header (the frontend adds it to every request).
+  if (
+    !SAFE_METHODS.includes(req.method) &&
+    req.headers["x-requested-with"] !== "XMLHttpRequest"
+  ) {
+    return res.status(403).json({
+      message: "Missing X-Requested-With header",
+    });
+  }
 
   let decoded;
 

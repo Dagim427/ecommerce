@@ -35,6 +35,10 @@ const envSchema = z
 
     // Website addresses allowed to call this API (comma separated).
     CLIENT_URL: z.string().default("http://localhost:5173"),
+
+    // Optional: SameSite setting of the login cookie. Default: "none" in
+    // production (website and API on different domains), "lax" otherwise.
+    COOKIE_SAMESITE: z.enum(["lax", "strict", "none"]).optional(),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV === "production" && env.JWT_SECRET.length < 32) {

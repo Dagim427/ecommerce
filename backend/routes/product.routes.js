@@ -15,13 +15,13 @@ import { validate } from "../middleware/validate.middleware.js";
 import {
   productIdParam,
   productBodySchema,
+  productListQuery,
 } from "../validators/product.validator.js";
-import { paginationQuery } from "../validators/pagination.validator.js";
 
 const router = express.Router();
 
 // Public routes
-router.get("/", validate({ query: paginationQuery }), getProducts);
+router.get("/", validate({ query: productListQuery }), getProducts);
 router.get("/:id", validate({ params: productIdParam }), getSingleProduct);
 
 // Admin-only routes

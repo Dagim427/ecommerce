@@ -206,7 +206,15 @@ export const getAdminOrderById = async (orderId) => {
 // Update order status.
 // Returns { code, currentStatus } where code is
 // NOT_FOUND, INVALID_TRANSITION or SUCCESS.
-export const updateOrderStatus = async (orderId, status) => {
+//
+// Options (used when a customer cancels their own order):
+//   userId   - the order must belong to this user, or it is NOT_FOUND
+//   onlyFrom - the order must be in one of these statuses right now
+export const updateOrderStatus = async (
+  orderId,
+  status,
+  { userId = null, onlyFrom = null } = {},
+) => {
   const connection = await db.getConnection();
 
   try {
@@ -215,9 +223,9 @@ export const updateOrderStatus = async (orderId, status) => {
     const [orders] = await connection.execute(
       `SELECT status
              FROM orders
-             WHERE id = ?
+             WHERE id = ?${userId === null ? "" : " AND user_id = ?"}
              FOR UPDATE`,
-      [orderId],
+      userId === null ? [orderId] : [orderId, userId],
     );
 
     if (orders.length === 0) {
@@ -228,7 +236,10 @@ export const updateOrderStatus = async (orderId, status) => {
     const currentStatus = orders[0].status;
 
     // Checked while the row is locked, so two admins cannot race.
-    if (!canMoveOrder(currentStatus, status)) {
+    if (
+      (onlyFrom && !onlyFrom.includes(currentStatus)) ||
+      !canMoveOrder(currentStatus, status)
+    ) {
       await connection.rollback();
       return { code: "INVALID_TRANSITION", currentStatus };
     }

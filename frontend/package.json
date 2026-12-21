@@ -3,6 +3,9 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
   "description": "React frontend for a full-stack e-commerce store.",
   "author": "Dagim Nega",
   "license": "MIT",

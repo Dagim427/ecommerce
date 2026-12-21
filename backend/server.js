@@ -50,6 +50,8 @@ app.use(
     // Requests with no Origin (Postman, curl) are not browser calls.
     origin: (origin, callback) =>
       callback(null, !origin || isAllowedOrigin(origin)),
+    // The login cookie is sent with every request from the website.
+    credentials: true,
     exposedHeaders: PAGINATION_HEADERS,
   }),
 );

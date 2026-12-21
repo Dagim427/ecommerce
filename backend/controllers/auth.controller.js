@@ -1,4 +1,5 @@
 import * as authService from "../services/auth.service.js";
+import { clearAuthCookie, setAuthCookie } from "../utils/authCookie.js";
 
 // REGISTER CUSTOMER
 export const register = async (req, res) => {
@@ -14,11 +15,21 @@ export const register = async (req, res) => {
 export const login = async (req, res) => {
   const { token, user } = await authService.loginUser(req.body ?? {});
 
+  // The token goes into an httpOnly cookie. It is never sent in the body,
+  // so the website's JavaScript cannot read or store it.
+  setAuthCookie(res, token);
+
   res.status(200).json({
     message: "Login successful",
-    token,
     user,
   });
+};
+
+// LOGOUT: remove the login cookie
+export const logout = (req, res) => {
+  clearAuthCookie(res);
+
+  res.status(200).json({ message: "Logged out" });
 };
 
 // GET LOGGED-IN USER

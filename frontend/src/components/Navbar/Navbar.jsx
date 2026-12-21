@@ -58,9 +58,9 @@ function Navbar() {
     setMenuOpen(false);
   };
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
     closeMenu();
+    await logout();
     navigate("/login");
   };
 

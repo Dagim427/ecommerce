@@ -3,9 +3,11 @@ import {
   getOrdersByUserId,
   countOrdersByUserId,
   getOrderById,
+  updateOrderStatus,
 } from "../models/order.model.js";
 import { AppError } from "../utils/AppError.js";
 import { getPagination } from "../utils/pagination.js";
+import { CUSTOMER_CANCELLABLE } from "../utils/orderStatus.js";
 
 // Turn the cart of a customer into an order.
 export const placeOrder = async (userId, shippingAddress) => {
@@ -40,4 +42,38 @@ export const getMyOrder = async (userId, orderId) => {
   }
 
   return order;
+};
+
+// A customer cancels their own order. This only works while the order is
+// still pending. The stock goes back to the products in the same transaction.
+export const cancelMyOrder = async (userId, orderId) => {
+  const options = { userId, onlyFrom: CUSTOMER_CANCELLABLE };
+
+  let result;
+
+  try {
+    result = await updateOrderStatus(orderId, "cancelled", options);
+  } catch (error) {
+    // Same safe retry as checkout: MySQL cancelled one of two blocked requests.
+    if (error.code !== "ER_LOCK_DEADLOCK") throw error;
+
+    result = await updateOrderStatus(orderId, "cancelled", options);
+  }
+
+  // An order of another customer is also "not found", so nobody can find out
+  // which order numbers exist.
+  if (result.code === "NOT_FOUND") {
+    throw new AppError("Order not found", 404);
+  }
+
+  if (result.code === "INVALID_TRANSITION") {
+    if (result.currentStatus === "cancelled") {
+      throw new AppError("This order is already cancelled", 400);
+    }
+
+    throw new AppError(
+      `An order that is ${result.currentStatus} can no longer be cancelled. Please contact the store.`,
+      400,
+    );
+  }
 };

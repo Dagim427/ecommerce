@@ -4,6 +4,7 @@ import {
   checkout,
   getMyOrders,
   getSingleOrder,
+  cancelOrder,
 } from "../controllers/order.controller.js";
 
 import { protect } from "../middleware/auth.middleware.js";
@@ -21,5 +22,6 @@ router.use(protect);
 router.post("/checkout", validate({ body: checkoutSchema }), checkout);
 router.get("/", validate({ query: paginationQuery }), getMyOrders);
 router.get("/:id", validate({ params: orderIdParam }), getSingleOrder);
+router.patch("/:id/cancel", validate({ params: orderIdParam }), cancelOrder);
 
 export default router;
