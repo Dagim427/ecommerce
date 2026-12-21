@@ -52,6 +52,9 @@ app.use(
       callback(null, !origin || isAllowedOrigin(origin)),
     // The login cookie is sent with every request from the website.
     credentials: true,
+    // The custom X-Requested-With header makes the browser send a CORS
+    // pre-check before every call. Let it remember the answer for 10 minutes.
+    maxAge: 600,
     exposedHeaders: PAGINATION_HEADERS,
   }),
 );

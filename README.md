@@ -33,6 +33,7 @@ SCREENSHOTS (add images to docs/screenshots/, then delete this comment):
 - [Tech stack](#tech-stack)
 - [Getting started](#getting-started)
 - [Environment variables](#environment-variables)
+- [Testing](#testing)
 - [API reference](#api-reference)
 - [Project structure](#project-structure)
 - [Deployment](#deployment)
@@ -230,6 +231,15 @@ In development, open the website as `http://localhost:5173` and not as `127.0.0.
 
 Never upload your real `.env` file to GitHub.
 
+## Testing
+
+```bash
+cd backend
+npm test
+```
+
+The unit tests use Node's built-in test runner (no extra packages) and cover the order status flow and the rule for customer cancellation, pagination, cookie reading and the search escape. GitHub Actions runs them, together with the frontend lint and build, on every push and pull request (`.github/workflows/ci.yml`).
+
 ## Scripts
 
 | Folder | Command | What it does |
@@ -330,6 +340,7 @@ If a product has too little stock, the API answers `400` with the list of affect
 
 ```text
 ecommerce-main/
+├── .github/workflows/      CI: tests, lint and build
 ├── backend/
 │   ├── config/             Environment check and database pool
 │   ├── controllers/        Request handlers
@@ -340,6 +351,7 @@ ecommerce-main/
 │   ├── models/             SQL queries
 │   ├── routes/             API routes
 │   ├── services/           Business rules
+│   ├── tests/              Unit tests (npm test)
 │   ├── utils/              Order status flow, pagination, cookies, image storage
 │   ├── validators/         Zod schemas
 │   ├── uploads/            Uploaded product images (local mode)
@@ -385,16 +397,22 @@ Environment variables: `NODE_ENV=production`, `DB_HOST`, `DB_PORT`, `DB_USER`, `
 
 **Login cookie across two domains:** with the website on Vercel and the API on Render, the login cookie is a *third-party* cookie. Chrome and Firefox accept it (the app uses `SameSite=None; Secure`), but **Safari and some privacy settings block it**, which makes login fail silently. The reliable fix is to put the API on the same domain as the website, so the cookie is first-party:
 
-1. In `frontend/vercel.json`, add a rewrite above the existing one:
+1. In `frontend/vercel.json`, add these rewrites above the existing one (the second one is only needed if you do not use Cloudinary and keep images on the server disk):
 
    ```json
-   { "source": "/api/:path*", "destination": "https://your-api.onrender.com/api/:path*" }
+   {
+     "rewrites": [
+       { "source": "/api/:path*", "destination": "https://your-api.onrender.com/api/:path*" },
+       { "source": "/uploads/:path*", "destination": "https://your-api.onrender.com/uploads/:path*" },
+       { "source": "/(.*)", "destination": "/index.html" }
+     ]
+   }
    ```
 
 2. Set `VITE_API_URL=/api` on Vercel, and `COOKIE_SAMESITE=lax` on Render.
 3. Keep `CLIENT_URL` set to your Vercel address.
 
-Product images still load directly from the API (or Cloudinary), which is fine because images do not need the cookie.
+With this setup the browser never makes a cross-domain call, so there are no CORS pre-checks and no cookie problems. Cloudinary images are full `https://` addresses and load directly.
 
 **Product images:** set `CLOUDINARY_URL` on Render. Without it, images are saved on the server disk, and Render's free plan deletes them on every restart.
 

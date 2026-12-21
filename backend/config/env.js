@@ -38,7 +38,12 @@ const envSchema = z
 
     // Optional: SameSite setting of the login cookie. Default: "none" in
     // production (website and API on different domains), "lax" otherwise.
-    COOKIE_SAMESITE: z.enum(["lax", "strict", "none"]).optional(),
+    // An empty value (a blank variable on the hosting platform) counts as unset.
+    COOKIE_SAMESITE: z.preprocess(
+      (value) =>
+        typeof value === "string" ? value.trim().toLowerCase() || undefined : value,
+      z.enum(["lax", "strict", "none"]).optional(),
+    ),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV === "production" && env.JWT_SECRET.length < 32) {
