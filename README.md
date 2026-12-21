@@ -15,21 +15,41 @@ An online store built with React, Node.js, Express and MySQL. Customers shop, ch
 
 ## Screenshots
 
-| Home                            | Product page                          |
-| ------------------------------- | ------------------------------------- |
-| ![Home](./screenshots/home.png) | ![Product](./screenshots/product.png) |
+<details>
+<summary>Home &amp; Product page</summary>
 
-| Cart                            | Checkout                                |
-| ------------------------------- | --------------------------------------- |
-| ![Cart](./screenshots/cart.png) | ![Checkout](./screenshots/checkout.png) |
+| Home                                                       | Product page                                                          |
+| ---------------------------------------------------------- | --------------------------------------------------------------------- |
+| <img src="./screenshots/home.png" alt="Home" width="100%"> | <img src="./screenshots/product.png" alt="Product page" width="100%"> |
 
-| Admin dashboard                   | Orders                             |
-| --------------------------------- | ---------------------------------- |
-| ![Admin](./screenshots/admin.png) | ![Orders](./screenshots/order.png) |
+</details>
 
-| Admin order                                   | Category                                |
-| --------------------------------------------- | --------------------------------------- |
-| ![Admin order](./screenshots/admin_order.png) | ![Category](./screenshots/category.png) |
+<details>
+<summary>Cart &amp; Checkout</summary>
+
+| Cart                                                       | Checkout                                                           |
+| ---------------------------------------------------------- | ------------------------------------------------------------------ |
+| <img src="./screenshots/cart.png" alt="Cart" width="100%"> | <img src="./screenshots/checkout.png" alt="Checkout" width="100%"> |
+
+</details>
+
+<details>
+<summary>Admin dashboard &amp; Orders</summary>
+
+| Admin dashboard                                                        | Orders                                                        |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------- |
+| <img src="./screenshots/admin.png" alt="Admin dashboard" width="100%"> | <img src="./screenshots/order.png" alt="Orders" width="100%"> |
+
+</details>
+
+<details>
+<summary>Admin order &amp; Category</summary>
+
+| Admin order                                                              | Category                                                           |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| <img src="./screenshots/admin_order.png" alt="Admin order" width="100%"> | <img src="./screenshots/category.png" alt="Category" width="100%"> |
+
+</details>
 
 ## What it does
 
