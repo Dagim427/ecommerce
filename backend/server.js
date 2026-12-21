@@ -21,7 +21,7 @@ const app = express();
 
 // When the app runs behind a proxy (Render, Railway), use the real client IP.
 if (env.NODE_ENV === "production") {
-  app.set("trust proxy", 1);
+  app.set("trust proxy", 2);
 }
 
 // Security headers. The frontend runs on another port, so product images
