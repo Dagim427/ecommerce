@@ -6,23 +6,10 @@ import {
   deleteCategory,
 } from "../models/category.model.js";
 import { AppError } from "../utils/AppError.js";
-import { parseId } from "../utils/parseId.js";
-
-const checkName = (name) => {
-  if (!name || typeof name !== "string" || !name.trim()) {
-    throw new AppError("Category name is required", 400);
-  }
-
-  if (name.trim().length > 100) {
-    throw new AppError("Category name must be 100 characters or fewer", 400);
-  }
-};
 
 export const listCategories = () => getAllCategories();
 
-export const getCategory = async (rawId) => {
-  const id = parseId(rawId, "Invalid category ID");
-
+export const getCategory = async (id) => {
   const category = await getCategoryById(id);
 
   if (!category) {
@@ -32,11 +19,9 @@ export const getCategory = async (rawId) => {
   return category;
 };
 
-export const addCategory = async ({ name, description } = {}) => {
-  checkName(name);
-
+export const addCategory = async ({ name, description }) => {
   try {
-    return await createCategory(name.trim(), description || null);
+    return await createCategory(name, description);
   } catch (error) {
     if (error.code === "ER_DUP_ENTRY") {
       throw new AppError("This category already exists", 409);
@@ -46,11 +31,7 @@ export const addCategory = async ({ name, description } = {}) => {
   }
 };
 
-export const editCategory = async (rawId, { name, description } = {}) => {
-  const id = parseId(rawId, "Invalid category ID");
-
-  checkName(name);
-
+export const editCategory = async (id, { name, description }) => {
   const existing = await getCategoryById(id);
 
   if (!existing) {
@@ -58,7 +39,7 @@ export const editCategory = async (rawId, { name, description } = {}) => {
   }
 
   try {
-    await updateCategory(id, name.trim(), description || null);
+    await updateCategory(id, name, description);
   } catch (error) {
     if (error.code === "ER_DUP_ENTRY") {
       throw new AppError("Another category already has this name", 409);
@@ -68,9 +49,7 @@ export const editCategory = async (rawId, { name, description } = {}) => {
   }
 };
 
-export const removeCategory = async (rawId) => {
-  const id = parseId(rawId, "Invalid category ID");
-
+export const removeCategory = async (id) => {
   const deleted = await deleteCategory(id);
 
   if (!deleted) {

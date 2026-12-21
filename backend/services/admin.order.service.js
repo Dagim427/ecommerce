@@ -6,7 +6,6 @@ import {
   updatePaymentStatus,
 } from "../models/order.model.js";
 import { AppError } from "../utils/AppError.js";
-import { parseId } from "../utils/parseId.js";
 import { getPagination } from "../utils/pagination.js";
 import { ORDER_TRANSITIONS } from "../utils/orderStatus.js";
 
@@ -23,9 +22,7 @@ export const listAllOrders = async (query) => {
 };
 
 // One order with its items and customer.
-export const getOrderForAdmin = async (rawOrderId) => {
-  const orderId = parseId(rawOrderId, "Invalid order ID");
-
+export const getOrderForAdmin = async (orderId) => {
   const order = await getAdminOrderById(orderId);
 
   if (!order) {
@@ -36,9 +33,7 @@ export const getOrderForAdmin = async (rawOrderId) => {
 };
 
 // Change the delivery status. Only the moves in ORDER_TRANSITIONS are allowed.
-export const changeOrderStatus = async (rawOrderId, status) => {
-  const orderId = parseId(rawOrderId, "Invalid order ID");
-
+export const changeOrderStatus = async (orderId, status) => {
   const { code, currentStatus } = await updateOrderStatus(orderId, status);
 
   if (code === "NOT_FOUND") {
@@ -64,9 +59,7 @@ export const changeOrderStatus = async (rawOrderId, status) => {
 };
 
 // Mark an order as paid or unpaid.
-export const changePaymentStatus = async (rawOrderId, paymentStatus) => {
-  const orderId = parseId(rawOrderId, "Invalid order ID");
-
+export const changePaymentStatus = async (orderId, paymentStatus) => {
   const code = await updatePaymentStatus(orderId, paymentStatus);
 
   if (code === "NOT_FOUND") {

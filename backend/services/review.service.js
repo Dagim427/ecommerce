@@ -9,27 +9,7 @@ import {
   deleteReview,
 } from "../models/review.model.js";
 import { AppError } from "../utils/AppError.js";
-import { parseId } from "../utils/parseId.js";
 import { getPagination } from "../utils/pagination.js";
-
-// Check the rating and the comment. Used when adding and editing.
-const checkReviewInput = (rating, comment) => {
-  if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
-    throw new AppError("Rating must be an integer from 1 to 5", 400);
-  }
-
-  if (
-    comment !== undefined &&
-    comment !== null &&
-    typeof comment !== "string"
-  ) {
-    throw new AppError("Comment must be text", 400);
-  }
-
-  if (typeof comment === "string" && comment.length > 5000) {
-    throw new AppError("Comment must be 5000 characters or fewer", 400);
-  }
-};
 
 const requireProduct = async (productId) => {
   const product = await getProductById(productId);
@@ -41,9 +21,7 @@ const requireProduct = async (productId) => {
 
 // Reviews of one product, with the average rating.
 // The average counts ALL reviews, even when only one page is returned.
-export const listProductReviews = async (rawProductId, query) => {
-  const productId = parseId(rawProductId, "Invalid product ID");
-
+export const listProductReviews = async (productId, query) => {
   await requireProduct(productId);
 
   const pagination = getPagination(query);
@@ -62,15 +40,7 @@ export const listProductReviews = async (rawProductId, query) => {
 };
 
 // A customer can review a product only after it was delivered, one time.
-export const addReview = async (
-  userId,
-  rawProductId,
-  { rating, comment } = {},
-) => {
-  const productId = parseId(rawProductId, "Invalid product ID");
-
-  checkReviewInput(rating, comment);
-
+export const addReview = async (userId, productId, { rating, comment }) => {
   await requireProduct(productId);
 
   const purchased = await hasPurchasedProduct(userId, productId);
@@ -89,12 +59,7 @@ export const addReview = async (
   }
 
   try {
-    return await createReview(
-      userId,
-      productId,
-      rating,
-      comment?.trim() || null,
-    );
+    return await createReview(userId, productId, rating, comment);
   } catch (error) {
     // Two requests arrived at the same moment.
     if (error.code === "ER_DUP_ENTRY") {
@@ -105,30 +70,15 @@ export const addReview = async (
   }
 };
 
-export const editReview = async (
-  userId,
-  rawReviewId,
-  { rating, comment } = {},
-) => {
-  const reviewId = parseId(rawReviewId, "Invalid review ID");
-
-  checkReviewInput(rating, comment);
-
-  const updated = await updateReview(
-    reviewId,
-    userId,
-    rating,
-    typeof comment === "string" ? comment.trim() || null : null,
-  );
+export const editReview = async (userId, reviewId, { rating, comment }) => {
+  const updated = await updateReview(reviewId, userId, rating, comment);
 
   if (!updated) {
     throw new AppError("Review not found", 404);
   }
 };
 
-export const removeReview = async (userId, rawReviewId) => {
-  const reviewId = parseId(rawReviewId, "Invalid review ID");
-
+export const removeReview = async (userId, reviewId) => {
   const deleted = await deleteReview(reviewId, userId);
 
   if (!deleted) {

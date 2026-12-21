@@ -7,13 +7,6 @@ import {
 } from "../models/cart.model.js";
 import { getProductStock } from "../models/product.model.js";
 import { AppError } from "../utils/AppError.js";
-import { parseId } from "../utils/parseId.js";
-
-const checkQuantity = (quantity) => {
-  if (!Number.isInteger(quantity) || quantity <= 0) {
-    throw new AppError("Quantity must be a positive integer", 400);
-  }
-};
 
 // Get the cart and its total price.
 export const getCart = async (userId) => {
@@ -28,16 +21,7 @@ export const getCart = async (userId) => {
 };
 
 // Add a product. The new total quantity cannot be above the stock.
-export const addItem = async (userId, { product_id, quantity } = {}) => {
-  const productId = Number(product_id);
-  const amount = quantity ?? 1;
-
-  if (!Number.isInteger(productId) || productId <= 0) {
-    throw new AppError("Valid product_id is required", 400);
-  }
-
-  checkQuantity(amount);
-
+export const addItem = async (userId, { product_id: productId, quantity }) => {
   const product = await getProductStock(productId);
 
   if (!product) {
@@ -46,21 +30,17 @@ export const addItem = async (userId, { product_id, quantity } = {}) => {
 
   const existingItem = await findCartItem(userId, productId);
 
-  const newQuantity = (existingItem?.quantity || 0) + amount;
+  const newQuantity = (existingItem?.quantity || 0) + quantity;
 
   if (newQuantity > product.stock) {
     throw new AppError("Not enough stock available", 400);
   }
 
-  await addToCart(userId, productId, amount);
+  await addToCart(userId, productId, quantity);
 };
 
 // Set a new quantity for a product that is already in the cart.
-export const changeItemQuantity = async (userId, rawProductId, quantity) => {
-  const productId = parseId(rawProductId, "Invalid product ID");
-
-  checkQuantity(quantity);
-
+export const changeItemQuantity = async (userId, productId, quantity) => {
   const product = await getProductStock(productId);
 
   if (!product) {
@@ -78,9 +58,7 @@ export const changeItemQuantity = async (userId, rawProductId, quantity) => {
   }
 };
 
-export const removeItem = async (userId, rawProductId) => {
-  const productId = parseId(rawProductId, "Invalid product ID");
-
+export const removeItem = async (userId, productId) => {
   const deleted = await removeFromCart(userId, productId);
 
   if (!deleted) {

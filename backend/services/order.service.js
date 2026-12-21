@@ -5,33 +5,18 @@ import {
   getOrderById,
 } from "../models/order.model.js";
 import { AppError } from "../utils/AppError.js";
-import { parseId } from "../utils/parseId.js";
 import { getPagination } from "../utils/pagination.js";
 
 // Turn the cart of a customer into an order.
 export const placeOrder = async (userId, shippingAddress) => {
-  if (typeof shippingAddress !== "string" || !shippingAddress.trim()) {
-    throw new AppError("Shipping address is required", 400);
-  }
-
-  const address = shippingAddress.trim();
-
-  if (address.length > 5000) {
-    throw new AppError("Shipping address is too long", 400);
-  }
-
   try {
-    return await createOrder(userId, address);
+    return await createOrder(userId, shippingAddress);
   } catch (error) {
-    // The order model reports these two problems with a message.
-    if (
-      error.message === "Your shopping cart is empty" ||
-      error.message.startsWith("Not enough stock")
-    ) {
-      throw new AppError(error.message, 400);
-    }
+    // Two checkouts of the same products can block each other (deadlock).
+    // MySQL cancels one of them completely, so it is safe to try once more.
+    if (error.code !== "ER_LOCK_DEADLOCK") throw error;
 
-    throw error;
+    return createOrder(userId, shippingAddress);
   }
 };
 
@@ -47,9 +32,7 @@ export const listMyOrders = async (userId, query) => {
   return { orders, total: total ?? orders.length, pagination };
 };
 
-export const getMyOrder = async (userId, rawOrderId) => {
-  const orderId = parseId(rawOrderId, "Invalid order ID");
-
+export const getMyOrder = async (userId, orderId) => {
   const order = await getOrderById(orderId, userId);
 
   if (!order) {

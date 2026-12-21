@@ -1,4 +1,5 @@
 import db from "../config/database.js";
+import { AppError } from "../utils/AppError.js";
 import { limitSql } from "../utils/pagination.js";
 import { canMoveOrder } from "../utils/orderStatus.js";
 
@@ -25,17 +26,30 @@ export const createOrder = async (userId, shippingAddress) => {
     );
 
     if (cartItems.length === 0) {
-      throw new Error("Your shopping cart is empty");
+      throw new AppError("Your shopping cart is empty", 400);
+    }
+
+    // Find every item that has too little stock, so the frontend can offer
+    // to remove them all at once.
+    const outOfStock = cartItems
+      .filter((item) => item.quantity > item.stock)
+      .map((item) => ({
+        product_id: item.product_id,
+        name: item.name,
+        requested: item.quantity,
+        available: item.stock,
+      }));
+
+    if (outOfStock.length > 0) {
+      const names = outOfStock.map((item) => item.name).join(", ");
+
+      throw new AppError(`Not enough stock for ${names}`, 400, { outOfStock });
     }
 
     // Add up in cents (whole numbers) so there are no rounding errors.
     let totalCents = 0;
 
     for (const item of cartItems) {
-      if (item.quantity > item.stock) {
-        throw new Error(`Not enough stock for ${item.name}`);
-      }
-
       totalCents += Math.round(Number(item.price) * 100) * item.quantity;
     }
 

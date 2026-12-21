@@ -8,56 +8,8 @@ import {
   deleteProduct,
 } from "../models/product.model.js";
 import { AppError } from "../utils/AppError.js";
-import { parseId } from "../utils/parseId.js";
 import { getPagination } from "../utils/pagination.js";
 import { deleteUploadedImage } from "../utils/uploadFiles.js";
-
-// Check the product form. Throws a 400 error when something is wrong.
-const checkProduct = ({ name, price, stock, category_id }) => {
-  if (typeof name !== "string" || !name.trim() || name.trim().length > 200) {
-    throw new AppError(
-      "Valid product name is required (max 200 characters)",
-      400,
-    );
-  }
-
-  if (
-    price === undefined ||
-    price === null ||
-    price === "" ||
-    !Number.isFinite(Number(price)) ||
-    Number(price) < 0
-  ) {
-    throw new AppError("Valid non-negative price is required", 400);
-  }
-
-  if (
-    stock === undefined ||
-    !Number.isInteger(Number(stock)) ||
-    Number(stock) < 0
-  ) {
-    throw new AppError("Stock must be a non-negative whole number", 400);
-  }
-
-  if (
-    category_id !== null &&
-    category_id !== undefined &&
-    category_id !== "" &&
-    (!Number.isInteger(Number(category_id)) || Number(category_id) <= 0)
-  ) {
-    throw new AppError("Invalid category ID", 400);
-  }
-};
-
-// Clean the form values before they are saved.
-const buildProduct = (body) => ({
-  category_id: body.category_id || null,
-  name: body.name.trim(),
-  description: body.description || "",
-  price: Number(body.price),
-  stock: Number(body.stock),
-  image_url: body.image_url || null,
-});
 
 // The database says the category id does not exist.
 const isMissingCategory = (error) => error.code === "ER_NO_REFERENCED_ROW_2";
@@ -83,9 +35,7 @@ export const listProducts = async (query) => {
   return { products, total: total ?? products.length, pagination };
 };
 
-export const getProduct = async (rawId) => {
-  const id = parseId(rawId, "Invalid product ID");
-
+export const getProduct = async (id) => {
   const product = await getProductById(id);
 
   if (!product) {
@@ -95,11 +45,9 @@ export const getProduct = async (rawId) => {
   return product;
 };
 
-export const addProduct = async (body = {}) => {
-  checkProduct(body);
-
+export const addProduct = async (product) => {
   try {
-    return await createProduct(buildProduct(body));
+    return await createProduct(product);
   } catch (error) {
     if (isMissingCategory(error)) {
       throw new AppError("Category does not exist", 400);
@@ -109,18 +57,12 @@ export const addProduct = async (body = {}) => {
   }
 };
 
-export const editProduct = async (rawId, body = {}) => {
-  const id = parseId(rawId, "Invalid product ID");
-
-  checkProduct(body);
-
+export const editProduct = async (id, product) => {
   const existing = await getProductById(id);
 
   if (!existing) {
     throw new AppError("Product not found", 404);
   }
-
-  const product = buildProduct(body);
 
   try {
     await updateProduct(id, product);
@@ -138,9 +80,7 @@ export const editProduct = async (rawId, body = {}) => {
   }
 };
 
-export const removeProduct = async (rawId) => {
-  const id = parseId(rawId, "Invalid product ID");
-
+export const removeProduct = async (id) => {
   const existing = await getProductById(id);
 
   if (!existing) {
