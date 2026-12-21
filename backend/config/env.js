@@ -27,6 +27,12 @@ const envSchema = z
       .string({ error: "JWT_SECRET is missing" })
       .min(1, "JWT_SECRET is required"),
 
+    // Optional: cloud storage for product images.
+    CLOUDINARY_URL: z
+      .string()
+      .regex(/^(cloudinary:\/\/.+)?$/, "CLOUDINARY_URL must start with cloudinary://")
+      .optional(),
+
     // Website addresses allowed to call this API (comma separated).
     CLIENT_URL: z.string().default("http://localhost:5173"),
   })

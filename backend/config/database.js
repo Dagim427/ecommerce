@@ -11,7 +11,12 @@ const db = mysql.createPool({
   database: process.env.DB_NAME,
   // Hosted databases (Aiven, TiDB, PlanetScale) often need SSL.
   // Set DB_SSL=true in .env to turn it on.
-  ssl: process.env.DB_SSL === "true" ? { rejectUnauthorized: true } : undefined,
+  // Some providers (Aiven) sign with their own certificate. Put the text of
+  // their CA certificate in DB_SSL_CA.
+  ssl:
+    process.env.DB_SSL === "true"
+      ? { rejectUnauthorized: true, ca: process.env.DB_SSL_CA || undefined }
+      : undefined,
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,

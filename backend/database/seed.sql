@@ -1,30 +1,10 @@
 -- ============================================================
 -- Demo data for the portfolio. Run AFTER schema.sql:
 --   mysql -u root -p ecommerce_db < database/seed.sql
---
--- Demo logins (password for both: Demo12345)
---   admin@example.com     (admin)
---   customer@example.com  (customer)
---
--- IMPORTANT: delete these two users before using the site for real.
+-- No users are included. See "Make your own admin account" in the README.
 -- ============================================================
 
 USE ecommerce_db;
-
-INSERT INTO
-    users (name, email, password, role)
-VALUES (
-        'Demo Admin',
-        'admin@example.com',
-        '$2b$12$.IwlehWVUq6/2DlYNON8oekH/mIdEfgCD8cHuBok0dW9gO2nU4DmS',
-        'admin'
-    ),
-    (
-        'Demo Customer',
-        'customer@example.com',
-        '$2b$12$.IwlehWVUq6/2DlYNON8oekH/mIdEfgCD8cHuBok0dW9gO2nU4DmS',
-        'customer'
-    );
 
 INSERT INTO
     categories (name, description)

@@ -52,8 +52,8 @@ export const removeProduct = async (req, res) => {
 };
 
 // UPLOAD PRODUCT IMAGE
-export const uploadProductImage = (req, res) => {
-  const imageUrl = productService.getUploadedImageUrl(req.file);
+export const uploadProductImage = async (req, res) => {
+  const imageUrl = await productService.saveUploadedImage(req.file);
 
   res.status(201).json({
     message: "Product image uploaded successfully!",

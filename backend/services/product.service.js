@@ -10,6 +10,8 @@ import {
 import { AppError } from "../utils/AppError.js";
 import { getPagination } from "../utils/pagination.js";
 import { deleteUploadedImage } from "../utils/uploadFiles.js";
+import { uploadToCloudinary, useCloudinary } from "../utils/cloudinary.js";
+import { unlink } from "fs/promises";
 
 // The database says the category id does not exist.
 const isMissingCategory = (error) => error.code === "ER_NO_REFERENCED_ROW_2";
@@ -96,11 +98,18 @@ export const removeProduct = async (id) => {
   await removeImageIfUnused(existing.image_url);
 };
 
-// Address of the image that multer saved on the server.
-export const getUploadedImageUrl = (file) => {
+// Store the image that multer saved and return its address.
+export const saveUploadedImage = async (file) => {
   if (!file) {
     throw new AppError("Please select an image to upload.", 400);
   }
 
-  return `/uploads/products/${file.filename}`;
+  if (!useCloudinary) return `/uploads/products/${file.filename}`;
+
+  try {
+    return await uploadToCloudinary(file.path);
+  } finally {
+    // The copy on this server is not needed any more.
+    await unlink(file.path).catch(() => {});
+  }
 };

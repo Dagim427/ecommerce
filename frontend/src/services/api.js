@@ -25,4 +25,21 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+// The login token ends after one day. Then log out and show the login page.
+api.interceptors.response.use(undefined, (error) => {
+  const { response, config } = error;
+
+  if (
+    response?.status === 401 &&
+    config.headers.Authorization &&
+    !config.url.startsWith("/auth/login")
+  ) {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    window.location.assign("/login");
+  }
+
+  return Promise.reject(error);
+});
+
 export default api;
