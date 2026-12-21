@@ -8,6 +8,12 @@ import {
 } from "../controllers/admin.order.controller.js";
 
 import { protect, adminOnly } from "../middleware/auth.middleware.js";
+import { validate } from "../middleware/validate.middleware.js";
+import {
+  adminOrderIdParam,
+  changeOrderStatusSchema,
+  changePaymentStatusSchema,
+} from "../validators/admin.order.validator.js";
 
 const router = express.Router();
 
@@ -15,9 +21,21 @@ const router = express.Router();
 router.use(protect, adminOnly);
 
 router.get("/", getAllCustomerOrders);
-router.get("/:id", getAdminSingleOrder);
+router.get(
+  "/:id",
+  validate({ params: adminOrderIdParam }),
+  getAdminSingleOrder,
+);
 
-router.patch("/:id/status", changeOrderStatus);
-router.patch("/:id/payment", changePaymentStatus);
+router.patch(
+  "/:id/status",
+  validate({ params: adminOrderIdParam, body: changeOrderStatusSchema }),
+  changeOrderStatus,
+);
+router.patch(
+  "/:id/payment",
+  validate({ params: adminOrderIdParam, body: changePaymentStatusSchema }),
+  changePaymentStatus,
+);
 
 export default router;

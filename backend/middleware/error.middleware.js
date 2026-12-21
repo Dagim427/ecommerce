@@ -1,4 +1,5 @@
 import { AppError } from "../utils/AppError.js";
+import { isZodError } from "./validate.middleware.js";
 
 // Unknown API address
 export const notFound = (req, res) => {
@@ -14,6 +15,17 @@ export const errorHandler = (error, req, res, next) => {
   // Errors we expect, for example "Product not found"
   if (error instanceof AppError) {
     return res.status(error.statusCode).json({ message: error.message });
+  }
+
+  // Validation error thrown outside the validate() middleware
+  if (isZodError(error)) {
+    return res.status(400).json({
+      message: error.issues[0]?.message ?? "Invalid request",
+      errors: error.issues.map((issue) => ({
+        field: issue.path.join("."),
+        message: issue.message,
+      })),
+    });
   }
 
   if (error.type === "entity.too.large") {
