@@ -6,30 +6,26 @@ An online store built with React, Node.js, Express and MySQL. Customers shop, ch
 
 > The demo runs on a free server that sleeps when idle. The first visit can take about a minute, and the site shows a message while you wait.
 
-
-
 ## Demo accounts
 
-| Role | Email | Password |
-|---|---|---|
-| Admin | `admin@example.com` | `Demo12345` |
-| Customer | `customer@example.com` | `Demo12345` |
-
+| Role     | Email                | Password    |
+| -------- | -------------------- | ----------- |
+| Admin    | `admin@gmail.com`    | `Demo12345` |
+| Customer | `customer@gmail.com` | `Demo12345` |
 
 ## Screenshots
-| Home | Product page |
-|---|---|
+
+| Home                            | Product page                          |
+| ------------------------------- | ------------------------------------- |
 | ![Home](./screenshots/home.png) | ![Product](./screenshots/product.png) |
 
-| Cart | Checkout |
-|---|---|
+| Cart                            | Checkout                                |
+| ------------------------------- | --------------------------------------- |
 | ![Cart](./screenshots/cart.png) | ![Checkout](./screenshots/checkout.png) |
 
-| Admin dashboard | Orders |
-|---|---|
+| Admin dashboard                   | Orders                              |
+| --------------------------------- | ----------------------------------- |
 | ![Admin](./screenshots/admin.png) | ![Orders](./screenshots/orders.png) |
-
-
 
 ## What it does
 
@@ -141,6 +137,7 @@ Requests that change data must send `X-Requested-With: XMLHttpRequest`. Protecte
 Online payments, password reset, email notifications and a wishlist.
 
 ## Author
+
 **Dagim Nega**
 
 Full-Stack Developer | React.js | Node.js | Express.js | MySQL
