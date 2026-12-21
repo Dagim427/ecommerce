@@ -1,16 +1,8 @@
 import { z } from "zod";
 import { idParam } from "./common.validator.js";
+import { ORDER_STATUSES, PAYMENT_STATUSES } from "../utils/orderStatus.js";
 
-// These values must match the ENUMs in database/schema.sql
-export const ORDER_STATUSES = [
-  "pending",
-  "processing",
-  "shipped",
-  "delivered",
-  "cancelled",
-];
-
-export const PAYMENT_STATUSES = ["unpaid", "paid"];
+export { ORDER_STATUSES, PAYMENT_STATUSES };
 
 export const adminOrderIdParam = idParam("id", "Invalid order ID");
 

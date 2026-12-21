@@ -16,11 +16,12 @@ import {
   productIdParam,
   productBodySchema,
 } from "../validators/product.validator.js";
+import { paginationQuery } from "../validators/pagination.validator.js";
 
 const router = express.Router();
 
 // Public routes
-router.get("/", getProducts);
+router.get("/", validate({ query: paginationQuery }), getProducts);
 router.get("/:id", validate({ params: productIdParam }), getSingleProduct);
 
 // Admin-only routes

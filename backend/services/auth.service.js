@@ -10,6 +10,12 @@ import { AppError } from "../utils/AppError.js";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// A real bcrypt hash of a random text. When the email does not exist we still
+// compare against it, so the answer takes the same time as a real login and
+// nobody can find out which emails are registered by measuring the time.
+const DUMMY_HASH =
+  "$2b$12$MMWV6.ZVz2dGNBlORhyEFuMtrSeyanp/Y/YUzgw90YnyrkMItrFfG";
+
 // Create a customer account.
 export const registerUser = async ({ name, email, password } = {}) => {
   if (!name || !email || !password) {
@@ -79,13 +85,10 @@ export const loginUser = async ({ email, password } = {}) => {
 
   const user = await findUserByEmail(email.trim().toLowerCase());
 
-  if (!user) {
-    throw new AppError("Invalid email or password", 401);
-  }
+  // Always run bcrypt, even when the email is unknown (see DUMMY_HASH).
+  const isMatch = await bcrypt.compare(password, user?.password ?? DUMMY_HASH);
 
-  const isMatch = await bcrypt.compare(password, user.password);
-
-  if (!isMatch) {
+  if (!user || !isMatch) {
     throw new AppError("Invalid email or password", 401);
   }
 
@@ -100,6 +103,7 @@ export const loginUser = async ({ email, password } = {}) => {
     },
     process.env.JWT_SECRET,
     {
+      algorithm: "HS256",
       expiresIn: "1d",
     },
   );

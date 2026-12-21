@@ -3,36 +3,43 @@ import { findUserById } from "../models/user.model.js";
 
 // Verify JWT
 export const protect = async (req, res, next) => {
+  const authHeader = req.headers.authorization;
+
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return res.status(401).json({
+      message: "Access denied. Please login.",
+    });
+  }
+
+  const token = authHeader.split(" ")[1];
+
+  let decoded;
+
+  // Only a bad token is a 401 problem.
   try {
-    const authHeader = req.headers.authorization;
-
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
-      return res.status(401).json({
-        message: "Access denied. Please login.",
-      });
-    }
-
-    const token = authHeader.split(" ")[1];
-
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-    // Load current user and current role from database
-    const user = await findUserById(decoded.id);
-
-    if (!user) {
-      return res.status(401).json({
-        message: "User no longer exists",
-      });
-    }
-
-    req.user = user;
-
-    next();
-  } catch (error) {
+    decoded = jwt.verify(token, process.env.JWT_SECRET, {
+      algorithms: ["HS256"],
+    });
+  } catch {
     return res.status(401).json({
       message: "Invalid or expired token",
     });
   }
+
+  // A database problem here is a server error (500), not a login problem.
+  // Express 5 sends it to the error handler automatically.
+  // Load current user and current role from database
+  const user = await findUserById(decoded.id);
+
+  if (!user) {
+    return res.status(401).json({
+      message: "User no longer exists",
+    });
+  }
+
+  req.user = user;
+
+  next();
 };
 
 // Admin authorization

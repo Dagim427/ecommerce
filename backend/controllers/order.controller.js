@@ -1,4 +1,5 @@
 import * as orderService from "../services/order.service.js";
+import { setPaginationHeaders } from "../utils/pagination.js";
 
 // Checkout
 export const checkout = async (req, res) => {
@@ -15,7 +16,13 @@ export const checkout = async (req, res) => {
 
 // View customer's orders
 export const getMyOrders = async (req, res) => {
-  const orders = await orderService.listMyOrders(req.user.id);
+  const { orders, total, pagination } = await orderService.listMyOrders(
+    req.user.id,
+    req.validatedQuery,
+  );
+
+  // The body stays a plain list. Page details are in the headers.
+  setPaginationHeaders(res, pagination, total);
 
   res.status(200).json(orders);
 };

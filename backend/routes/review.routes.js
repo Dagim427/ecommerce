@@ -14,13 +14,14 @@ import {
   reviewIdParam,
   reviewBodySchema,
 } from "../validators/review.validator.js";
+import { paginationQuery } from "../validators/pagination.validator.js";
 
 const router = express.Router();
 
 // Public: view reviews
 router.get(
   "/product/:productId",
-  validate({ params: reviewProductParam }),
+  validate({ params: reviewProductParam, query: paginationQuery }),
   getProductReviews,
 );
 

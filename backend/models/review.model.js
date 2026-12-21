@@ -1,7 +1,8 @@
 import db from "../config/database.js";
+import { limitSql } from "../utils/pagination.js";
 
 // Get all reviews for a product
-export const getReviewsByProductId = async (productId) => {
+export const getReviewsByProductId = async (productId, pagination = null) => {
   const [rows] = await db.execute(
     `SELECT
             reviews.id,
@@ -14,11 +15,27 @@ export const getReviewsByProductId = async (productId) => {
          FROM reviews
          JOIN users ON reviews.user_id = users.id
          WHERE reviews.product_id = ?
-         ORDER BY reviews.created_at DESC`,
+         ORDER BY reviews.created_at DESC, reviews.id DESC${limitSql(pagination)}`,
     [productId],
   );
 
   return rows;
+};
+
+// Number of reviews and the average rating over ALL reviews of a product
+// (not only the page that is returned).
+export const getReviewStats = async (productId) => {
+  const [rows] = await db.execute(
+    `SELECT COUNT(*) AS total, COALESCE(AVG(rating), 0) AS average
+         FROM reviews
+         WHERE product_id = ?`,
+    [productId],
+  );
+
+  return {
+    total: Number(rows[0].total),
+    average: Number(rows[0].average),
+  };
 };
 
 // Check whether customer has received this product

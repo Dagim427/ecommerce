@@ -12,13 +12,14 @@ import {
   orderIdParam,
   checkoutSchema,
 } from "../validators/order.validator.js";
+import { paginationQuery } from "../validators/pagination.validator.js";
 
 const router = express.Router();
 
 router.use(protect);
 
 router.post("/checkout", validate({ body: checkoutSchema }), checkout);
-router.get("/", getMyOrders);
+router.get("/", validate({ query: paginationQuery }), getMyOrders);
 router.get("/:id", validate({ params: orderIdParam }), getSingleOrder);
 
 export default router;

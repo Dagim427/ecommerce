@@ -1,4 +1,6 @@
 import db from "../config/database.js";
+import { limitSql } from "../utils/pagination.js";
+import { canMoveOrder } from "../utils/orderStatus.js";
 
 // Create an order using a database transaction
 export const createOrder = async (userId, shippingAddress) => {
@@ -26,15 +28,18 @@ export const createOrder = async (userId, shippingAddress) => {
       throw new Error("Your shopping cart is empty");
     }
 
-    let totalAmount = 0;
+    // Add up in cents (whole numbers) so there are no rounding errors.
+    let totalCents = 0;
 
     for (const item of cartItems) {
       if (item.quantity > item.stock) {
         throw new Error(`Not enough stock for ${item.name}`);
       }
 
-      totalAmount += Number(item.price) * item.quantity;
+      totalCents += Math.round(Number(item.price) * 100) * item.quantity;
     }
+
+    const totalAmount = totalCents / 100;
 
     // Create order
     const [orderResult] = await connection.execute(
@@ -84,16 +89,26 @@ export const createOrder = async (userId, shippingAddress) => {
 };
 
 // Get all orders for a customer
-export const getOrdersByUserId = async (userId) => {
+export const getOrdersByUserId = async (userId, pagination = null) => {
   const [rows] = await db.execute(
     `SELECT *
          FROM orders
          WHERE user_id = ?
-         ORDER BY created_at DESC`,
+         ORDER BY created_at DESC, id DESC${limitSql(pagination)}`,
     [userId],
   );
 
   return rows;
+};
+
+// Count a customer's orders (for pagination)
+export const countOrdersByUserId = async (userId) => {
+  const [rows] = await db.execute(
+    "SELECT COUNT(*) AS total FROM orders WHERE user_id = ?",
+    [userId],
+  );
+
+  return rows[0].total;
 };
 
 // Get one order belonging to a customer
@@ -123,7 +138,7 @@ export const getOrderById = async (orderId, userId) => {
 };
 
 // Get all customer orders (admin)
-export const getAllOrders = async () => {
+export const getAllOrders = async (pagination = null) => {
   const [rows] = await db.execute(
     `SELECT
             orders.*,
@@ -131,10 +146,17 @@ export const getAllOrders = async () => {
             users.email AS customer_email
          FROM orders
          JOIN users ON orders.user_id = users.id
-         ORDER BY orders.created_at DESC`,
+         ORDER BY orders.created_at DESC, orders.id DESC${limitSql(pagination)}`,
   );
 
   return rows;
+};
+
+// Count all orders (admin, for pagination)
+export const countAllOrders = async () => {
+  const [rows] = await db.execute("SELECT COUNT(*) AS total FROM orders");
+
+  return rows[0].total;
 };
 
 // Get any customer's order (admin)
@@ -167,7 +189,9 @@ export const getAdminOrderById = async (orderId) => {
   };
 };
 
-// Update order status
+// Update order status.
+// Returns { code, currentStatus } where code is
+// NOT_FOUND, INVALID_TRANSITION or SUCCESS.
 export const updateOrderStatus = async (orderId, status) => {
   const connection = await db.getConnection();
 
@@ -184,23 +208,19 @@ export const updateOrderStatus = async (orderId, status) => {
 
     if (orders.length === 0) {
       await connection.rollback();
-      return "NOT_FOUND";
+      return { code: "NOT_FOUND" };
     }
 
     const currentStatus = orders[0].status;
 
-    if (currentStatus === "cancelled") {
+    // Checked while the row is locked, so two admins cannot race.
+    if (!canMoveOrder(currentStatus, status)) {
       await connection.rollback();
-      return "ALREADY_CANCELLED";
+      return { code: "INVALID_TRANSITION", currentStatus };
     }
 
     // Restore stock when an order is cancelled
     if (status === "cancelled") {
-      if (currentStatus !== "pending" && currentStatus !== "processing") {
-        await connection.rollback();
-        return "CANNOT_CANCEL";
-      }
-
       const [items] = await connection.execute(
         `SELECT product_id, quantity
                  FROM order_items
@@ -229,7 +249,7 @@ export const updateOrderStatus = async (orderId, status) => {
 
     await connection.commit();
 
-    return "SUCCESS";
+    return { code: "SUCCESS", currentStatus };
   } catch (error) {
     await connection.rollback();
     throw error;
@@ -238,22 +258,28 @@ export const updateOrderStatus = async (orderId, status) => {
   }
 };
 
-// Update payment status
+// Update payment status. A cancelled order cannot change payment.
+// Returns NOT_FOUND, CANCELLED or SUCCESS.
 export const updatePaymentStatus = async (orderId, paymentStatus) => {
   const [result] = await db.execute(
     `UPDATE orders
          SET payment_status = ?
-         WHERE id = ?`,
+         WHERE id = ? AND status <> 'cancelled'`,
     [paymentStatus, orderId],
   );
 
   if (result.affectedRows > 0) {
-    return true;
+    return "SUCCESS";
   }
 
-  const [rows] = await db.execute("SELECT id FROM orders WHERE id = ?", [
-    orderId,
-  ]);
+  // Nothing matched: the order is missing, cancelled, or already had this value.
+  const [rows] = await db.execute(
+    "SELECT status, payment_status FROM orders WHERE id = ?",
+    [orderId],
+  );
 
-  return rows.length > 0;
+  if (rows.length === 0) return "NOT_FOUND";
+  if (rows[0].status === "cancelled") return "CANCELLED";
+
+  return "SUCCESS";
 };

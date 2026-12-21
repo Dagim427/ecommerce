@@ -1,11 +1,17 @@
 import * as adminOrderService from "../services/admin.order.service.js";
+import { setPaginationHeaders } from "../utils/pagination.js";
 
 // Get all orders
 export const getAllCustomerOrders = async (req, res) => {
-  const orders = await adminOrderService.listAllOrders();
+  const { orders, total, pagination } = await adminOrderService.listAllOrders(
+    req.validatedQuery,
+  );
+
+  setPaginationHeaders(res, pagination, total);
 
   res.status(200).json({
     count: orders.length,
+    total,
     orders,
   });
 };

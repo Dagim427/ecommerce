@@ -1,10 +1,22 @@
 import * as reviewService from "../services/review.service.js";
+import { setPaginationHeaders } from "../utils/pagination.js";
 
 // View product reviews (public)
 export const getProductReviews = async (req, res) => {
-  const result = await reviewService.listProductReviews(req.params.productId);
+  const { reviews, total, averageRating, pagination } =
+    await reviewService.listProductReviews(
+      req.params.productId,
+      req.validatedQuery,
+    );
 
-  res.status(200).json(result);
+  setPaginationHeaders(res, pagination, total);
+
+  res.status(200).json({
+    count: reviews.length,
+    total,
+    averageRating,
+    reviews,
+  });
 };
 
 // Add product review

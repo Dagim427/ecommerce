@@ -1,5 +1,7 @@
 import {
   getAllProducts,
+  countProducts,
+  countProductsUsingImage,
   getProductById,
   createProduct,
   updateProduct,
@@ -7,6 +9,8 @@ import {
 } from "../models/product.model.js";
 import { AppError } from "../utils/AppError.js";
 import { parseId } from "../utils/parseId.js";
+import { getPagination } from "../utils/pagination.js";
+import { deleteUploadedImage } from "../utils/uploadFiles.js";
 
 // Check the product form. Throws a 400 error when something is wrong.
 const checkProduct = ({ name, price, stock, category_id }) => {
@@ -58,7 +62,26 @@ const buildProduct = (body) => ({
 // The database says the category id does not exist.
 const isMissingCategory = (error) => error.code === "ER_NO_REFERENCED_ROW_2";
 
-export const listProducts = () => getAllProducts();
+// Delete an old image file, but only when no other product still uses it.
+const removeImageIfUnused = async (imageUrl) => {
+  if (!imageUrl) return;
+
+  if ((await countProductsUsingImage(imageUrl)) === 0) {
+    await deleteUploadedImage(imageUrl);
+  }
+};
+
+// All products. Pass { page, limit } to get one page.
+export const listProducts = async (query) => {
+  const pagination = getPagination(query);
+
+  const [products, total] = await Promise.all([
+    getAllProducts(pagination),
+    pagination ? countProducts() : null,
+  ]);
+
+  return { products, total: total ?? products.length, pagination };
+};
 
 export const getProduct = async (rawId) => {
   const id = parseId(rawId, "Invalid product ID");
@@ -91,18 +114,16 @@ export const editProduct = async (rawId, body = {}) => {
 
   checkProduct(body);
 
+  const existing = await getProductById(id);
+
+  if (!existing) {
+    throw new AppError("Product not found", 404);
+  }
+
+  const product = buildProduct(body);
+
   try {
-    const affectedRows = await updateProduct(id, buildProduct(body));
-
-    // MySQL says 0 rows changed when nothing was different.
-    // Then we check that the product really exists.
-    if (affectedRows === 0) {
-      const existing = await getProductById(id);
-
-      if (!existing) {
-        throw new AppError("Product not found", 404);
-      }
-    }
+    await updateProduct(id, product);
   } catch (error) {
     if (isMissingCategory(error)) {
       throw new AppError("Category does not exist", 400);
@@ -110,16 +131,29 @@ export const editProduct = async (rawId, body = {}) => {
 
     throw error;
   }
+
+  // The image was replaced, so the old file is no longer needed.
+  if (existing.image_url !== product.image_url) {
+    await removeImageIfUnused(existing.image_url);
+  }
 };
 
 export const removeProduct = async (rawId) => {
   const id = parseId(rawId, "Invalid product ID");
+
+  const existing = await getProductById(id);
+
+  if (!existing) {
+    throw new AppError("Product not found", 404);
+  }
 
   const affectedRows = await deleteProduct(id);
 
   if (affectedRows === 0) {
     throw new AppError("Product not found", 404);
   }
+
+  await removeImageIfUnused(existing.image_url);
 };
 
 // Address of the image that multer saved on the server.

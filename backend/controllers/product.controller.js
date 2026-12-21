@@ -1,11 +1,17 @@
 import * as productService from "../services/product.service.js";
+import { setPaginationHeaders } from "../utils/pagination.js";
 
 // GET ALL PRODUCTS
 export const getProducts = async (req, res) => {
-  const products = await productService.listProducts();
+  const { products, total, pagination } = await productService.listProducts(
+    req.validatedQuery,
+  );
+
+  setPaginationHeaders(res, pagination, total);
 
   res.status(200).json({
     count: products.length,
+    total,
     products,
   });
 };

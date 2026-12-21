@@ -1,6 +1,7 @@
 import { getProductById } from "../models/product.model.js";
 import {
   getReviewsByProductId,
+  getReviewStats,
   hasPurchasedProduct,
   findUserReview,
   createReview,
@@ -9,6 +10,7 @@ import {
 } from "../models/review.model.js";
 import { AppError } from "../utils/AppError.js";
 import { parseId } from "../utils/parseId.js";
+import { getPagination } from "../utils/pagination.js";
 
 // Check the rating and the comment. Used when adding and editing.
 const checkReviewInput = (rating, comment) => {
@@ -38,21 +40,24 @@ const requireProduct = async (productId) => {
 };
 
 // Reviews of one product, with the average rating.
-export const listProductReviews = async (rawProductId) => {
+// The average counts ALL reviews, even when only one page is returned.
+export const listProductReviews = async (rawProductId, query) => {
   const productId = parseId(rawProductId, "Invalid product ID");
 
   await requireProduct(productId);
 
-  const reviews = await getReviewsByProductId(productId);
+  const pagination = getPagination(query);
 
-  const averageRating = reviews.length
-    ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length
-    : 0;
+  const [reviews, stats] = await Promise.all([
+    getReviewsByProductId(productId, pagination),
+    getReviewStats(productId),
+  ]);
 
   return {
-    count: reviews.length,
-    averageRating: Number(averageRating.toFixed(1)),
     reviews,
+    total: stats.total,
+    averageRating: Number(stats.average.toFixed(1)),
+    pagination,
   };
 };
 

@@ -14,13 +14,18 @@ import {
   changeOrderStatusSchema,
   changePaymentStatusSchema,
 } from "../validators/admin.order.validator.js";
+import { paginationQuery } from "../validators/pagination.validator.js";
 
 const router = express.Router();
 
 // Every route requires an admin
 router.use(protect, adminOnly);
 
-router.get("/", getAllCustomerOrders);
+router.get(
+  "/",
+  validate({ query: paginationQuery }),
+  getAllCustomerOrders,
+);
 router.get(
   "/:id",
   validate({ params: adminOrderIdParam }),

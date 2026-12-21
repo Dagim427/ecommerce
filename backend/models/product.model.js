@@ -1,7 +1,8 @@
 import db from "../config/database.js";
+import { limitSql } from "../utils/pagination.js";
 
 // GET ALL PRODUCTS
-export const getAllProducts = async () => {
+export const getAllProducts = async (pagination = null) => {
   const [rows] = await db.execute(`
         SELECT
             p.id,
@@ -16,10 +17,27 @@ export const getAllProducts = async () => {
         FROM products p
         LEFT JOIN categories c
             ON p.category_id = c.id
-        ORDER BY p.created_at DESC
+        ORDER BY p.created_at DESC, p.id DESC${limitSql(pagination)}
     `);
 
   return rows;
+};
+
+// COUNT ALL PRODUCTS (for pagination)
+export const countProducts = async () => {
+  const [rows] = await db.execute("SELECT COUNT(*) AS total FROM products");
+
+  return rows[0].total;
+};
+
+// How many products use this image (an image can be shared by hand)
+export const countProductsUsingImage = async (imageUrl) => {
+  const [rows] = await db.execute(
+    "SELECT COUNT(*) AS total FROM products WHERE image_url = ?",
+    [imageUrl],
+  );
+
+  return rows[0].total;
 };
 
 // GET ONE PRODUCT
