@@ -23,9 +23,13 @@ An online store built with React, Node.js, Express and MySQL. Customers shop, ch
 | ------------------------------- | --------------------------------------- |
 | ![Cart](./screenshots/cart.png) | ![Checkout](./screenshots/checkout.png) |
 
-| Admin dashboard                   | Orders                              |
-| --------------------------------- | ----------------------------------- |
-| ![Admin](./screenshots/admin.png) | ![Orders](./screenshots/orders.png) |
+| Admin dashboard                   | Orders                             |
+| --------------------------------- | ---------------------------------- |
+| ![Admin](./screenshots/admin.png) | ![Orders](./screenshots/order.png) |
+
+| Admin order                                   | Category                                |
+| --------------------------------------------- | --------------------------------------- |
+| ![Admin order](./screenshots/admin_order.png) | ![Category](./screenshots/category.png) |
 
 ## What it does
 
