@@ -14,10 +14,12 @@ import Orders from "./pages/Orders/Orders";
 import Admin from "./pages/Admin/Admin";
 import Footer from "./components/Footer/Footer";
 import NotFound from "./pages/NotFound/NotFound";
+import WakeNotice from "./components/WakeNotice/WakeNotice";
 
 function App() {
   return (
     <div className="app">
+      <WakeNotice />
       <Navbar />
 
       <Routes>
