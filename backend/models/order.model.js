@@ -3,14 +3,12 @@ import { AppError } from "../utils/AppError.js";
 import { limitSql } from "../utils/pagination.js";
 import { canMoveOrder } from "../utils/orderStatus.js";
 
-// Create an order using a database transaction
 export const createOrder = async (userId, shippingAddress) => {
   const connection = await db.getConnection();
 
   try {
     await connection.beginTransaction();
 
-    // Get cart items and lock corresponding product rows
     const [cartItems] = await connection.execute(
       `SELECT
                 ci.product_id,
@@ -29,8 +27,6 @@ export const createOrder = async (userId, shippingAddress) => {
       throw new AppError("Your shopping cart is empty", 400);
     }
 
-    // Find every item that has too little stock, so the frontend can offer
-    // to remove them all at once.
     const outOfStock = cartItems
       .filter((item) => item.quantity > item.stock)
       .map((item) => ({
@@ -46,7 +42,6 @@ export const createOrder = async (userId, shippingAddress) => {
       throw new AppError(`Not enough stock for ${names}`, 400, { outOfStock });
     }
 
-    // Add up in cents (whole numbers) so there are no rounding errors.
     let totalCents = 0;
 
     for (const item of cartItems) {
@@ -55,7 +50,6 @@ export const createOrder = async (userId, shippingAddress) => {
 
     const totalAmount = totalCents / 100;
 
-    // Create order
     const [orderResult] = await connection.execute(
       `INSERT INTO orders
                 (user_id, total_amount, shipping_address)
@@ -65,7 +59,6 @@ export const createOrder = async (userId, shippingAddress) => {
 
     const orderId = orderResult.insertId;
 
-    // Save individual order products
     for (const item of cartItems) {
       await connection.execute(
         `INSERT INTO order_items
@@ -74,7 +67,6 @@ export const createOrder = async (userId, shippingAddress) => {
         [orderId, item.product_id, item.name, item.quantity, item.price],
       );
 
-      // Reduce product stock
       await connection.execute(
         `UPDATE products
                  SET stock = stock - ?
@@ -83,7 +75,6 @@ export const createOrder = async (userId, shippingAddress) => {
       );
     }
 
-    // Clear customer's cart
     await connection.execute("DELETE FROM cart_items WHERE user_id = ?", [
       userId,
     ]);
@@ -102,7 +93,6 @@ export const createOrder = async (userId, shippingAddress) => {
   }
 };
 
-// Get all orders for a customer
 export const getOrdersByUserId = async (userId, pagination = null) => {
   const [rows] = await db.execute(
     `SELECT *
@@ -115,7 +105,6 @@ export const getOrdersByUserId = async (userId, pagination = null) => {
   return rows;
 };
 
-// Count a customer's orders (for pagination)
 export const countOrdersByUserId = async (userId) => {
   const [rows] = await db.execute(
     "SELECT COUNT(*) AS total FROM orders WHERE user_id = ?",
@@ -125,7 +114,6 @@ export const countOrdersByUserId = async (userId) => {
   return rows[0].total;
 };
 
-// Get one order belonging to a customer
 export const getOrderById = async (orderId, userId) => {
   const [orders] = await db.execute(
     `SELECT *
@@ -151,7 +139,6 @@ export const getOrderById = async (orderId, userId) => {
   };
 };
 
-// Get all customer orders (admin)
 export const getAllOrders = async (pagination = null) => {
   const [rows] = await db.execute(
     `SELECT
@@ -166,14 +153,12 @@ export const getAllOrders = async (pagination = null) => {
   return rows;
 };
 
-// Count all orders (admin, for pagination)
 export const countAllOrders = async () => {
   const [rows] = await db.execute("SELECT COUNT(*) AS total FROM orders");
 
   return rows[0].total;
 };
 
-// Get any customer's order (admin)
 export const getAdminOrderById = async (orderId) => {
   const [orders] = await db.execute(
     `SELECT
@@ -203,13 +188,6 @@ export const getAdminOrderById = async (orderId) => {
   };
 };
 
-// Update order status.
-// Returns { code, currentStatus } where code is
-// NOT_FOUND, INVALID_TRANSITION or SUCCESS.
-//
-// Options (used when a customer cancels their own order):
-//   userId   - the order must belong to this user, or it is NOT_FOUND
-//   onlyFrom - the order must be in one of these statuses right now
 export const updateOrderStatus = async (
   orderId,
   status,
@@ -235,7 +213,6 @@ export const updateOrderStatus = async (
 
     const currentStatus = orders[0].status;
 
-    // Checked while the row is locked, so two admins cannot race.
     if (
       (onlyFrom && !onlyFrom.includes(currentStatus)) ||
       !canMoveOrder(currentStatus, status)
@@ -244,7 +221,6 @@ export const updateOrderStatus = async (
       return { code: "INVALID_TRANSITION", currentStatus };
     }
 
-    // Restore stock when an order is cancelled
     if (status === "cancelled") {
       const [items] = await connection.execute(
         `SELECT product_id, quantity
@@ -283,8 +259,6 @@ export const updateOrderStatus = async (
   }
 };
 
-// Update payment status. A cancelled order cannot change payment.
-// Returns NOT_FOUND, CANCELLED or SUCCESS.
 export const updatePaymentStatus = async (orderId, paymentStatus) => {
   const [result] = await db.execute(
     `UPDATE orders
@@ -297,7 +271,6 @@ export const updatePaymentStatus = async (orderId, paymentStatus) => {
     return "SUCCESS";
   }
 
-  // Nothing matched: the order is missing, cancelled, or already had this value.
   const [rows] = await db.execute(
     "SELECT status, payment_status FROM orders WHERE id = ?",
     [orderId],

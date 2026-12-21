@@ -17,11 +17,9 @@ import {
 
 const router = express.Router();
 
-// Public routes
 router.get("/", getCategories);
 router.get("/:id", validate({ params: categoryIdParam }), getSingleCategory);
 
-// Admin-only routes
 router.post(
   "/",
   protect,

@@ -1,9 +1,6 @@
 import dotenv from "dotenv";
 import { z } from "zod";
 
-// Load .env first, then check every setting the app needs.
-// If something is missing the server stops right away with a clear message,
-// instead of failing later on the first request.
 dotenv.config({ quiet: true });
 
 const envSchema = z
@@ -27,18 +24,13 @@ const envSchema = z
       .string({ error: "JWT_SECRET is missing" })
       .min(1, "JWT_SECRET is required"),
 
-    // Optional: cloud storage for product images.
     CLOUDINARY_URL: z
       .string()
       .regex(/^(cloudinary:\/\/.+)?$/, "CLOUDINARY_URL must start with cloudinary://")
       .optional(),
 
-    // Website addresses allowed to call this API (comma separated).
     CLIENT_URL: z.string().default("http://localhost:5173"),
 
-    // Optional: SameSite setting of the login cookie. Default: "none" in
-    // production (website and API on different domains), "lax" otherwise.
-    // An empty value (a blank variable on the hosting platform) counts as unset.
     COOKIE_SAMESITE: z.preprocess(
       (value) =>
         typeof value === "string" ? value.trim().toLowerCase() || undefined : value,

@@ -39,7 +39,6 @@ function Cart() {
   const { refreshCart } = useCart();
   const { showToast } = useToast();
 
-  // Update product quantity.
   const handleQuantityChange = async (productId, nextQuantity, stock) => {
     const maxStock = Math.max(0, Number(stock) || 0);
     const clampedQuantity = Math.max(
@@ -64,7 +63,6 @@ function Cart() {
     }
   };
 
-  // Remove a product from the cart.
   const handleRemove = async (productId, name) => {
     try {
       setRemovingId(productId);
@@ -89,7 +87,6 @@ function Cart() {
     0,
   );
 
-  // Loading placeholders.
   if (loading) {
     return (
       <main className={styles.cartPage} aria-busy="true">

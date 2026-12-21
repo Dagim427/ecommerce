@@ -105,7 +105,6 @@
     border-radius: var(--radius-sm);
 }
 
-/* Empty state */
 .empty {
     padding: 56px 16px;
     text-align: center;
@@ -134,7 +133,6 @@
     font-weight: 600;
 }
 
-/* Loading skeleton */
 .skeleton {
     padding-bottom: 18px;
     background: var(--surface);
@@ -189,7 +187,6 @@
         grid-template-columns: 1fr;
     }
 
-    /* Two products per row on phones */
     .productGrid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 12px;

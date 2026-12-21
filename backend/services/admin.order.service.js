@@ -9,7 +9,6 @@ import { AppError } from "../utils/AppError.js";
 import { getPagination } from "../utils/pagination.js";
 import { ORDER_TRANSITIONS } from "../utils/orderStatus.js";
 
-// Orders of all customers. Pass { page, limit } to get one page.
 export const listAllOrders = async (query) => {
   const pagination = getPagination(query);
 
@@ -21,7 +20,6 @@ export const listAllOrders = async (query) => {
   return { orders, total: total ?? orders.length, pagination };
 };
 
-// One order with its items and customer.
 export const getOrderForAdmin = async (orderId) => {
   const order = await getAdminOrderById(orderId);
 
@@ -32,7 +30,6 @@ export const getOrderForAdmin = async (orderId) => {
   return order;
 };
 
-// Change the delivery status. Only the moves in ORDER_TRANSITIONS are allowed.
 export const changeOrderStatus = async (orderId, status) => {
   const { code, currentStatus } = await updateOrderStatus(orderId, status);
 
@@ -58,7 +55,6 @@ export const changeOrderStatus = async (orderId, status) => {
   }
 };
 
-// Mark an order as paid or unpaid.
 export const changePaymentStatus = async (orderId, paymentStatus) => {
   const code = await updatePaymentStatus(orderId, paymentStatus);
 

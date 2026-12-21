@@ -1,13 +1,11 @@
 import * as cartService from "../services/cart.service.js";
 
-// View shopping cart
 export const getMyCart = async (req, res) => {
   const { items, total } = await cartService.getCart(req.user.id);
 
   res.status(200).json({ items, total });
 };
 
-// Add product to cart
 export const addCartItem = async (req, res) => {
   await cartService.addItem(req.user.id, req.body ?? {});
 
@@ -16,7 +14,6 @@ export const addCartItem = async (req, res) => {
   });
 };
 
-// Update cart quantity
 export const changeCartQuantity = async (req, res) => {
   await cartService.changeItemQuantity(
     req.user.id,
@@ -29,7 +26,6 @@ export const changeCartQuantity = async (req, res) => {
   });
 };
 
-// Remove product from cart
 export const deleteCartItem = async (req, res) => {
   await cartService.removeItem(req.user.id, req.params.productId);
 

@@ -1,6 +1,5 @@
 import db from "../config/database.js";
 
-// Get all items in a user's cart
 export const getCartByUserId = async (userId) => {
   const [rows] = await db.execute(
     `SELECT
@@ -23,7 +22,6 @@ export const getCartByUserId = async (userId) => {
   return rows;
 };
 
-// Find one cart item
 export const findCartItem = async (userId, productId) => {
   const [rows] = await db.execute(
     `SELECT * FROM cart_items
@@ -34,7 +32,6 @@ export const findCartItem = async (userId, productId) => {
   return rows[0];
 };
 
-// Add product to cart
 export const addToCart = async (userId, productId, quantity) => {
   const [result] = await db.execute(
     `INSERT INTO cart_items (user_id, product_id, quantity)
@@ -46,7 +43,6 @@ export const addToCart = async (userId, productId, quantity) => {
   return result;
 };
 
-// Update quantity
 export const updateCartQuantity = async (userId, productId, quantity) => {
   const [result] = await db.execute(
     `UPDATE cart_items
@@ -58,7 +54,6 @@ export const updateCartQuantity = async (userId, productId, quantity) => {
   return result.affectedRows;
 };
 
-// Remove product from cart
 export const removeFromCart = async (userId, productId) => {
   const [result] = await db.execute(
     `DELETE FROM cart_items

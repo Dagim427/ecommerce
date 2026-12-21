@@ -18,7 +18,6 @@ export const registerSchema = z.object({
   password: z
     .string({ error: "Password is required" })
     .min(8, "Password must be at least 8 characters")
-    // bcrypt only reads the first 72 characters
     .max(72, "Password must be 72 characters or fewer"),
 });
 

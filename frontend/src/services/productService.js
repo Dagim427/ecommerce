@@ -4,8 +4,6 @@ import { getList } from "./getList";
 export const getProducts = async () =>
   getList((await api.get("/products")).data, "products");
 
-// One page of products, with search, category filter and sort done by the
-// server. Returns { products, total } where total counts ALL matches.
 export const searchProducts = async ({
   search,
   category,

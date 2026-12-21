@@ -1,7 +1,6 @@
 import db from "../config/database.js";
 import { limitSql } from "../utils/pagination.js";
 
-// Get all reviews for a product
 export const getReviewsByProductId = async (productId, pagination = null) => {
   const [rows] = await db.execute(
     `SELECT
@@ -23,8 +22,6 @@ export const getReviewsByProductId = async (productId, pagination = null) => {
   return rows;
 };
 
-// Number of reviews and the average rating over ALL reviews of a product
-// (not only the page that is returned).
 export const getReviewStats = async (productId) => {
   const [rows] = await db.execute(
     `SELECT COUNT(*) AS total, COALESCE(AVG(rating), 0) AS average
@@ -39,7 +36,6 @@ export const getReviewStats = async (productId) => {
   };
 };
 
-// Check whether customer has received this product
 export const hasPurchasedProduct = async (userId, productId) => {
   const [rows] = await db.execute(
     `SELECT oi.id
@@ -55,7 +51,6 @@ export const hasPurchasedProduct = async (userId, productId) => {
   return rows.length > 0;
 };
 
-// Check if customer already reviewed this product
 export const findUserReview = async (userId, productId) => {
   const [rows] = await db.execute(
     `SELECT * FROM reviews
@@ -66,7 +61,6 @@ export const findUserReview = async (userId, productId) => {
   return rows[0];
 };
 
-// Create review
 export const createReview = async (userId, productId, rating, comment) => {
   const [result] = await db.execute(
     `INSERT INTO reviews
@@ -78,7 +72,6 @@ export const createReview = async (userId, productId, rating, comment) => {
   return result.insertId;
 };
 
-// Update review
 export const updateReview = async (reviewId, userId, rating, comment) => {
   const [result] = await db.execute(
     `UPDATE reviews
@@ -90,7 +83,6 @@ export const updateReview = async (reviewId, userId, rating, comment) => {
   return result.affectedRows;
 };
 
-// Delete review
 export const deleteReview = async (reviewId, userId) => {
   const [result] = await db.execute(
     `DELETE FROM reviews

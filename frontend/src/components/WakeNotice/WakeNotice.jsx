@@ -2,14 +2,13 @@ import { useEffect, useState } from "react";
 import api from "../../services/api";
 import styles from "./WakeNotice.module.css";
 
-// Show the message only when a request takes at least this long.
 const SLOW_AFTER_SECONDS = 3;
 
 export default function WakeNotice() {
   const [seconds, setSeconds] = useState(0);
 
   useEffect(() => {
-    const pending = new Map(); // request -> start time
+    const pending = new Map();
 
     const requestId = api.interceptors.request.use((config) => {
       pending.set(config, Date.now());

@@ -13,12 +13,10 @@ import { registerSchema, loginSchema } from "../validators/auth.validator.js";
 
 const router = express.Router();
 
-// Public routes
 router.post("/register", validate({ body: registerSchema }), register);
 router.post("/login", validate({ body: loginSchema }), login);
 router.post("/logout", logout);
 
-// Protected route
 router.get("/profile", protect, getProfile);
 
 export default router;

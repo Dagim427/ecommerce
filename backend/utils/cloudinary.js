@@ -1,9 +1,7 @@
-import "../config/env.js"; // loads .env before the settings are read
+import "../config/env.js";
 import { randomUUID } from "crypto";
 import { v2 as cloudinary } from "cloudinary";
 
-// Cloudinary is used when CLOUDINARY_URL is set. Without it (for example on
-// your computer) images stay in the uploads folder.
 export const useCloudinary = Boolean(process.env.CLOUDINARY_URL);
 
 const FOLDER = "ecommerce-products";
@@ -18,7 +16,6 @@ export const uploadToCloudinary = async (filePath) => {
   return result.secure_url;
 };
 
-// Delete an image that this app uploaded. Other links are ignored.
 export const deleteFromCloudinary = async (imageUrl) => {
   if (!useCloudinary) return;
 

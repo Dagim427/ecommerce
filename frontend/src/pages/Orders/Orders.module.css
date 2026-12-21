@@ -19,7 +19,6 @@
     gap: 16px;
 }
 
-/* ---------- Order card ---------- */
 .orderCard {
     padding: 22px;
     background: var(--surface);
@@ -44,7 +43,6 @@
     font-size: var(--fs-sm);
 }
 
-/* ---------- Status label ---------- */
 .status {
     padding: 4px 14px;
     border-radius: 999px;
@@ -80,7 +78,6 @@
     color: var(--danger);
 }
 
-/* ---------- Progress ---------- */
 .progress {
     display: flex;
     list-style: none;
@@ -99,7 +96,6 @@
     text-align: center;
 }
 
-/* Line between dots */
 .progress li:not(:first-child)::before {
     content: "";
     position: absolute;
@@ -144,7 +140,6 @@
     font-weight: 600;
 }
 
-/* ---------- Footer ---------- */
 .orderFooter {
     display: flex;
     justify-content: space-between;
@@ -173,7 +168,6 @@
     color: var(--primary-dark);
 }
 
-/* ---------- Details ---------- */
 .detailsButton {
     margin-top: 12px;
     min-height: 40px;
@@ -229,7 +223,6 @@
     font-size: var(--fs-sm);
 }
 
-/* ---------- Empty and error ---------- */
 .emptyOrders {
     padding: 56px 20px;
     text-align: center;
@@ -269,7 +262,6 @@
     border-radius: var(--radius-sm);
 }
 
-/* ---------- Loading placeholders ---------- */
 .skeleton {
     height: 190px;
     border-radius: var(--radius);
@@ -297,7 +289,6 @@
     }
 }
 
-/* ---------- Cancel an order ---------- */
 .cancelButton {
     margin-top: 4px;
     min-height: 40px;

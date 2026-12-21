@@ -7,7 +7,6 @@ import { getErrorMessage } from "../../services/getList";
 import { cancelOrder } from "../../services/orderService";
 import styles from "./Orders.module.css";
 
-// Order stages shown in the progress bar.
 const stages = ["pending", "processing", "shipped", "delivered"];
 
 const statusLabels = {
@@ -42,10 +41,8 @@ function OrderCard({ order, onChanged }) {
   const currentStage = stages.indexOf(status);
   const paid = order.payment_status === "paid";
 
-  // A customer can cancel only while the store has not started on the order.
   const canCancel = status === "pending";
 
-  // Load the products of this order the first time it is opened.
   const toggleDetails = () => {
     if (!open) load();
     setOpen(!open);
@@ -61,7 +58,6 @@ function OrderCard({ order, onChanged }) {
     } finally {
       setCancelling(false);
       setConfirming(false);
-      // Load the list again: the status may have changed in the meantime.
       onChanged();
     }
   };
@@ -79,7 +75,6 @@ function OrderCard({ order, onChanged }) {
         </span>
       </div>
 
-      {/* Progress */}
       {cancelled ? (
         <p className={styles.cancelledNote}>This order was cancelled.</p>
       ) : (

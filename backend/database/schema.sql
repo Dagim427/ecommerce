@@ -1,15 +1,7 @@
--- ============================================================
--- E-commerce database schema (MySQL 8 / MariaDB 10.5+)
---
--- How to use:
---   mysql -u root -p < database/schema.sql
--- ============================================================
-
 CREATE DATABASE IF NOT EXISTS ecommerce_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 USE ecommerce_db;
 
--- 1. Users
 CREATE TABLE IF NOT EXISTS users (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
@@ -20,7 +12,6 @@ CREATE TABLE IF NOT EXISTS users (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE = InnoDB;
 
--- 2. Categories
 CREATE TABLE IF NOT EXISTS categories (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL UNIQUE,
@@ -28,7 +19,6 @@ CREATE TABLE IF NOT EXISTS categories (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE = InnoDB;
 
--- 3. Products
 CREATE TABLE IF NOT EXISTS products (
     id INT AUTO_INCREMENT PRIMARY KEY,
     category_id INT,
@@ -44,7 +34,6 @@ CREATE TABLE IF NOT EXISTS products (
     CHECK (stock >= 0)
 ) ENGINE = InnoDB;
 
--- 4. Cart items
 CREATE TABLE IF NOT EXISTS cart_items (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
@@ -57,7 +46,6 @@ CREATE TABLE IF NOT EXISTS cart_items (
     CHECK (quantity > 0)
 ) ENGINE = InnoDB;
 
--- 5. Orders
 CREATE TABLE IF NOT EXISTS orders (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
@@ -77,7 +65,6 @@ CREATE TABLE IF NOT EXISTS orders (
     CHECK (total_amount >= 0)
 ) ENGINE = InnoDB;
 
--- 6. Order items (name and price are saved at purchase time)
 CREATE TABLE IF NOT EXISTS order_items (
     id INT AUTO_INCREMENT PRIMARY KEY,
     order_id INT NOT NULL,
@@ -91,7 +78,6 @@ CREATE TABLE IF NOT EXISTS order_items (
     CHECK (price >= 0)
 ) ENGINE = InnoDB;
 
--- 7. Reviews (one review per user and product)
 CREATE TABLE IF NOT EXISTS reviews (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,

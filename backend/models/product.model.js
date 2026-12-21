@@ -2,16 +2,12 @@ import db from "../config/database.js";
 import { limitSql } from "../utils/pagination.js";
 import { escapeLike } from "../utils/sql.js";
 
-// The only ways a product list can be sorted. The sort name from the request
-// is looked up here, so user text never goes into the SQL.
 const SORT_SQL = {
   newest: "p.created_at DESC, p.id DESC",
   price_asc: "p.price ASC, p.id DESC",
   price_desc: "p.price DESC, p.id DESC",
 };
 
-// WHERE part for the search and the category filter. Values go in as
-// parameters (?), never into the SQL text.
 const buildWhere = ({ search, category } = {}) => {
   const conditions = [];
   const params = [];
@@ -32,7 +28,6 @@ const buildWhere = ({ search, category } = {}) => {
   };
 };
 
-// GET PRODUCTS (optional search, category filter, sort and page)
 export const getAllProducts = async (
   pagination = null,
   filters = {},
@@ -64,7 +59,6 @@ export const getAllProducts = async (
   return rows;
 };
 
-// COUNT PRODUCTS THAT MATCH THE FILTERS (for pagination)
 export const countProducts = async (filters = {}) => {
   const { where, params } = buildWhere(filters);
 
@@ -76,7 +70,6 @@ export const countProducts = async (filters = {}) => {
   return rows[0].total;
 };
 
-// How many products use this image (an image can be shared by hand)
 export const countProductsUsingImage = async (imageUrl) => {
   const [rows] = await db.execute(
     "SELECT COUNT(*) AS total FROM products WHERE image_url = ?",
@@ -86,7 +79,6 @@ export const countProductsUsingImage = async (imageUrl) => {
   return rows[0].total;
 };
 
-// GET ONE PRODUCT
 export const getProductById = async (id) => {
   const [rows] = await db.execute(
     `
@@ -111,7 +103,6 @@ export const getProductById = async (id) => {
   return rows[0];
 };
 
-// CREATE PRODUCT
 export const createProduct = async (product) => {
   const { category_id, name, description, price, stock, image_url } = product;
 
@@ -127,7 +118,6 @@ export const createProduct = async (product) => {
   return result.insertId;
 };
 
-// UPDATE PRODUCT
 export const updateProduct = async (id, product) => {
   const { category_id, name, description, price, stock, image_url } = product;
 
@@ -148,14 +138,12 @@ export const updateProduct = async (id, product) => {
   return result.affectedRows;
 };
 
-// DELETE PRODUCT
 export const deleteProduct = async (id) => {
   const [result] = await db.execute("DELETE FROM products WHERE id = ?", [id]);
 
   return result.affectedRows;
 };
 
-// Get only the id and stock of one product (used by cart and checkout rules).
 export const getProductStock = async (id) => {
   const [rows] = await db.execute(
     "SELECT id, stock FROM products WHERE id = ?",

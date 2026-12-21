@@ -9,7 +9,6 @@ const EMPTY = [];
 export const useOrders = () =>
   useFetch(getMyOrders, EMPTY, "Could not load your orders.");
 
-// Details of one order, loaded the first time they are needed.
 export function useOrderDetails(orderId) {
   const [details, setDetails] = useState(null);
   const [loading, setLoading] = useState(false);

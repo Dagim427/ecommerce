@@ -23,7 +23,6 @@
     color: var(--muted);
 }
 
-/* ---------- Layout ---------- */
 .cartLayout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 340px;
@@ -37,7 +36,6 @@
     gap: 14px;
 }
 
-/* ---------- Cart item ---------- */
 .cartItem {
     display: flex;
     gap: 18px;
@@ -121,7 +119,6 @@
     gap: 12px;
 }
 
-/* ---------- Quantity ---------- */
 .stepper {
     display: inline-flex;
     align-items: center;
@@ -159,7 +156,6 @@
     font-size: 0.8rem;
 }
 
-/* ---------- Remove ---------- */
 .removeButton {
     margin-left: auto;
     display: inline-flex;
@@ -184,7 +180,6 @@
     cursor: not-allowed;
 }
 
-/* ---------- Summary ---------- */
 .summary {
     position: sticky;
     top: 90px;
@@ -251,7 +246,6 @@
     text-decoration: underline;
 }
 
-/* ---------- Empty cart ---------- */
 .emptyCart {
     padding: 56px 20px;
     text-align: center;
@@ -299,7 +293,6 @@
     border-radius: var(--radius-sm);
 }
 
-/* ---------- Loading placeholders ---------- */
 .skeletonItem,
 .skeletonSummary {
     border-radius: var(--radius);
@@ -325,7 +318,6 @@
     }
 }
 
-/* ---------- Responsive ---------- */
 @media (max-width: 850px) {
     .cartPage {
         padding: 24px 0 110px;
@@ -335,7 +327,6 @@
         grid-template-columns: 1fr;
     }
 
-    /* The summary becomes a fixed bar at the bottom of the screen. */
     .summary {
         position: fixed;
         top: auto;

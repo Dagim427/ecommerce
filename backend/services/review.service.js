@@ -19,8 +19,6 @@ const requireProduct = async (productId) => {
   }
 };
 
-// Reviews of one product, with the average rating.
-// The average counts ALL reviews, even when only one page is returned.
 export const listProductReviews = async (productId, query) => {
   await requireProduct(productId);
 
@@ -39,7 +37,6 @@ export const listProductReviews = async (productId, query) => {
   };
 };
 
-// A customer can review a product only after it was delivered, one time.
 export const addReview = async (userId, productId, { rating, comment }) => {
   await requireProduct(productId);
 
@@ -61,7 +58,6 @@ export const addReview = async (userId, productId, { rating, comment }) => {
   try {
     return await createReview(userId, productId, rating, comment);
   } catch (error) {
-    // Two requests arrived at the same moment.
     if (error.code === "ER_DUP_ENTRY") {
       throw new AppError("You have already reviewed this product", 409);
     }

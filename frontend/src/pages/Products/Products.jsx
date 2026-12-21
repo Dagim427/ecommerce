@@ -8,14 +8,11 @@ import styles from "./Products.module.css";
 const PAGE_SIZE = 12;
 const SORTS = ["price_asc", "price_desc"];
 
-// Wait this long after the last key press before searching.
 const SEARCH_DELAY = 350;
 
 function Products() {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // The address bar is the single source of truth, so a search, a filter or
-  // a page can be bookmarked, shared and used with the back button.
   const search = (searchParams.get("search") || "").slice(0, 100);
 
   const categoryParam = searchParams.get("category") || "";
@@ -41,8 +38,6 @@ function Products() {
   const loading = productData.loading;
   const error = productData.error || categoryData.error;
 
-  // Change some settings in the address. Any change except the page goes
-  // back to page 1.
   const updateParams = useCallback(
     (changes) => {
       setSearchParams((old) => {
@@ -61,12 +56,9 @@ function Products() {
     [setSearchParams],
   );
 
-  // The text in the search box. It is sent to the server only after the
-  // customer stops typing.
   const [searchInput, setSearchInput] = useState(search);
   const [lastUrlSearch, setLastUrlSearch] = useState(search);
 
-  // The address changed (for example the navbar search): update the box.
   if (lastUrlSearch !== search) {
     setLastUrlSearch(search);
 
@@ -107,7 +99,6 @@ function Products() {
 
       <p className={styles.subtitle}>Find the products you need.</p>
 
-      {/* Search, category and sorting controls */}
       <section className={styles.filters}>
         <input
           type="search"

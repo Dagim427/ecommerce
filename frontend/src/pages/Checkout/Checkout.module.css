@@ -13,7 +13,6 @@
     letter-spacing: -0.5px;
 }
 
-/* ---------- Steps ---------- */
 .steps {
     display: flex;
     align-items: center;
@@ -75,7 +74,6 @@
     color: var(--primary);
 }
 
-/* ---------- Layout ---------- */
 .checkoutLayout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 340px;
@@ -129,7 +127,6 @@
     font-weight: 500;
 }
 
-/* ---------- Payment ---------- */
 .paymentOption {
     display: flex;
     align-items: flex-start;
@@ -156,7 +153,6 @@
     color: var(--muted);
 }
 
-/* ---------- Review ---------- */
 .reviewBlock {
     padding: 16px;
     border: 1px solid var(--border);
@@ -191,7 +187,6 @@
     overflow-wrap: anywhere;
 }
 
-/* ---------- Buttons ---------- */
 .formButtons {
     display: flex;
     gap: 12px;
@@ -240,7 +235,6 @@
     background: var(--primary-soft);
 }
 
-/* ---------- Summary ---------- */
 .orderSummary {
     position: sticky;
     top: 90px;
@@ -274,7 +268,6 @@
     color: var(--primary-dark);
 }
 
-/* ---------- Messages ---------- */
 .error {
     margin-bottom: 20px;
     padding: 12px 14px;
@@ -304,7 +297,6 @@
     flex: none;
 }
 
-/* ---------- Success page ---------- */
 .success {
     max-width: 520px;
     margin: 24px auto 0;
@@ -373,7 +365,6 @@
     flex: none;
 }
 
-/* ---------- Loading placeholders ---------- */
 .skeletonForm,
 .skeletonSummary {
     border-radius: var(--radius);
@@ -399,7 +390,6 @@
     }
 }
 
-/* ---------- Responsive ---------- */
 @media (max-width: 850px) {
     .checkoutLayout {
         grid-template-columns: 1fr;

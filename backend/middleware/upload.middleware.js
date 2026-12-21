@@ -19,7 +19,6 @@ const storage = multer.diskStorage({
   },
 });
 
-// Allow only these file endings, and only when the file type matches.
 const allowedTypes = {
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
@@ -40,11 +39,9 @@ const fileFilter = (_req, file, cb) => {
 const upload = multer({
   storage,
   fileFilter,
-  limits: { fileSize: 5 * 1024 * 1024 }, // 5 MB
+  limits: { fileSize: 5 * 1024 * 1024 },
 });
 
-// The file type sent by the browser can be faked. After saving, also check
-// the first bytes of the file, which really show what kind of file it is.
 const hasImageSignature = async (filePath) => {
   const handle = await fs.promises.open(filePath, "r");
 

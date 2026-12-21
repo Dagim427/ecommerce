@@ -8,7 +8,6 @@ import styles from "./FeaturedProducts.module.css";
 function FeaturedProducts() {
   const { data, loading, error } = useProducts();
 
-  // Show the first five products as featured products.
   const products = data.slice(0, 5);
 
   return (

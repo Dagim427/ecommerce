@@ -18,24 +18,20 @@ function ProductDetails() {
 
   const { data: product, loading, error } = useProduct(id);
 
-  // The quantity starts at 1 again for another product.
   const [picked, setPicked] = useState({ id, quantity: 1 });
   const quantity = picked.id === id ? picked.quantity : 1;
   const setQuantity = (next) => setPicked({ id, quantity: next });
 
   const [adding, setAdding] = useState(false);
 
-  // Increase quantity.
   const increaseQuantity = () => {
     setQuantity(Math.min(quantity + 1, Number(product.stock)));
   };
 
-  // Decrease quantity.
   const decreaseQuantity = () => {
     setQuantity(Math.max(quantity - 1, 1));
   };
 
-  // Add product to shopping cart. The toast message comes from CartContext.
   const handleAddToCart = async () => {
     if (!isAuthenticated) {
       navigate("/login");
@@ -47,7 +43,6 @@ function ProductDetails() {
     setAdding(false);
   };
 
-  // Loading placeholders.
   if (loading) {
     return (
       <main className={styles.container} aria-busy="true">
@@ -70,7 +65,6 @@ function ProductDetails() {
     );
   }
 
-  // Product not found or server error.
   if (error && !product) {
     return (
       <main className={styles.container}>
@@ -89,7 +83,6 @@ function ProductDetails() {
 
   return (
     <main className={styles.container}>
-      {/* Breadcrumb */}
       <nav className={styles.breadcrumb} aria-label="Breadcrumb">
         <Link to="/">Home</Link>
         <span>/</span>
@@ -99,7 +92,6 @@ function ProductDetails() {
       </nav>
 
       <section className={styles.product}>
-        {/* Image */}
         <div className={styles.imagePanel}>
           {product.image_url ? (
             <img src={getImageUrl(product.image_url)} alt={product.name} />
@@ -108,7 +100,6 @@ function ProductDetails() {
           )}
         </div>
 
-        {/* Information */}
         <div className={styles.infoPanel}>
           <p className={styles.category}>
             {product.category_name || "Uncategorized"}
@@ -182,7 +173,6 @@ function ProductDetails() {
 
       <ProductReviews productId={product.id} />
 
-      {/* Sticky bar on phones */}
       {available && (
         <div className={styles.stickyBar}>
           <div>

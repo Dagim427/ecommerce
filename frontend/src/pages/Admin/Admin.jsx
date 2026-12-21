@@ -67,7 +67,6 @@ function Admin() {
     handleDelete,
   } = useAdminProducts();
 
-  // Change tab. The product form needs fresh categories.
   const handleTabChange = (id) => {
     setTab(id);
 
@@ -76,11 +75,9 @@ function Admin() {
     }
   };
 
-  // The image shown in the form box: new image first, then the old one
   const shownImage =
     imagePreview || (existingImage ? getImageUrl(existingImage) : "");
 
-  // Loading placeholders
   if (loading) {
     return (
       <main className={styles.admin} aria-busy="true">
@@ -113,7 +110,6 @@ function Admin() {
         </p>
       )}
 
-      {/* Numbers */}
       <div className={styles.stats}>
         <div className={styles.stat}>
           <span>Products</span>
@@ -133,7 +129,6 @@ function Admin() {
         </div>
       </div>
 
-      {/* Tabs */}
       <div className={styles.tabs} role="tablist" aria-label="Admin sections">
         {tabs.map((item) => (
           <button
@@ -149,7 +144,6 @@ function Admin() {
         ))}
       </div>
 
-      {/* ---------- Products ---------- */}
       {tab === "products" && (
         <>
           <section className={styles.card} ref={formRef}>
@@ -432,10 +426,8 @@ function Admin() {
         </>
       )}
 
-      {/* ---------- Categories ---------- */}
       {tab === "categories" && <AdminCategories />}
 
-      {/* ---------- Orders ---------- */}
       {tab === "orders" && <AdminOrders />}
     </main>
   );

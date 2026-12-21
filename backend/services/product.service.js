@@ -13,10 +13,8 @@ import { deleteUploadedImage } from "../utils/uploadFiles.js";
 import { uploadToCloudinary, useCloudinary } from "../utils/cloudinary.js";
 import { unlink } from "fs/promises";
 
-// The database says the category id does not exist.
 const isMissingCategory = (error) => error.code === "ER_NO_REFERENCED_ROW_2";
 
-// Delete an old image file, but only when no other product still uses it.
 const removeImageIfUnused = async (imageUrl) => {
   if (!imageUrl) return;
 
@@ -25,8 +23,6 @@ const removeImageIfUnused = async (imageUrl) => {
   }
 };
 
-// Products. The query can hold search, category, sort, page and limit.
-// Without page and limit the whole (filtered) list is returned.
 export const listProducts = async (query) => {
   const pagination = getPagination(query);
   const filters = { search: query?.search, category: query?.category };
@@ -78,7 +74,6 @@ export const editProduct = async (id, product) => {
     throw error;
   }
 
-  // The image was replaced, so the old file is no longer needed.
   if (existing.image_url !== product.image_url) {
     await removeImageIfUnused(existing.image_url);
   }
@@ -100,7 +95,6 @@ export const removeProduct = async (id) => {
   await removeImageIfUnused(existing.image_url);
 };
 
-// Store the image that multer saved and return its address.
 export const saveUploadedImage = async (file) => {
   if (!file) {
     throw new AppError("Please select an image to upload.", 400);
@@ -111,7 +105,6 @@ export const saveUploadedImage = async (file) => {
   try {
     return await uploadToCloudinary(file.path);
   } finally {
-    // The copy on this server is not needed any more.
     await unlink(file.path).catch(() => {});
   }
 };

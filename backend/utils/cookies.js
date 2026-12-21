@@ -1,5 +1,3 @@
-// Read one cookie from the request. Small on purpose: the app only needs the
-// login cookie, so no extra package is installed for this.
 export const getCookie = (req, name) => {
   const header = req.headers?.cookie;
 

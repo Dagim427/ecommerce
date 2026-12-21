@@ -42,7 +42,6 @@ test("payment statuses are unpaid and paid", () => {
 test("customers can cancel only pending orders", () => {
   assert.deepEqual(CUSTOMER_CANCELLABLE, ["pending"]);
 
-  // Every status a customer may cancel from must be a legal move to cancelled.
   for (const from of CUSTOMER_CANCELLABLE) {
     assert.ok(canMoveOrder(from, "cancelled"));
   }

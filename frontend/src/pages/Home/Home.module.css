@@ -2,7 +2,6 @@
   width: 100%;
 }
 
-/* ---------- Hero ---------- */
 .hero {
   padding: 64px 0;
   background: linear-gradient(120deg, var(--primary-dark), var(--primary));
@@ -74,7 +73,6 @@
   background: rgba(255, 255, 255, 0.12);
 }
 
-/* Product photos in the hero */
 .heroVisual {
   position: relative;
   flex: 0 0 420px;
@@ -111,7 +109,6 @@
   bottom: 0;
 }
 
-/* ---------- Trust strip ---------- */
 .trust {
   width: 92%;
   max-width: 1250px;
@@ -148,7 +145,6 @@
   color: var(--muted);
 }
 
-/* ---------- Categories ---------- */
 .categories {
   width: 92%;
   max-width: 1250px;
@@ -238,7 +234,6 @@
   color: #6d28d9;
 }
 
-/* Loading placeholders */
 .skeletonCard {
   height: 88px;
   border-radius: var(--radius);
@@ -256,7 +251,6 @@
   }
 }
 
-/* ---------- Bottom call to action ---------- */
 .callToAction {
   padding: 56px 20px;
   margin: 56px auto 0;
@@ -295,7 +289,6 @@
   background: var(--primary-dark);
 }
 
-/* ---------- Responsive ---------- */
 @media (max-width: 900px) {
   .heroVisual {
     display: none;

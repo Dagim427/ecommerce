@@ -1,9 +1,3 @@
--- ============================================================
--- Demo data for the portfolio. Run AFTER schema.sql:
---   mysql -u root -p ecommerce_db < database/seed.sql
--- No users are included. See "Make your own admin account" in the README.
--- ============================================================
-
 USE ecommerce_db;
 
 INSERT INTO

@@ -13,7 +13,6 @@ export const cartProductParam = idParam("productId", "Invalid product ID");
 
 export const addCartItemSchema = z.object({
   product_id: positiveId("Valid product_id is required"),
-  // Quantity is optional when adding. It defaults to 1.
   quantity: quantity.default(1),
 });
 

@@ -32,7 +32,6 @@ function Home() {
   const { data: categories, loading } = useCategories();
   const { data: products } = useProducts();
 
-  // Use real product photos in the hero.
   const heroProducts = products.filter((item) => item.image_url).slice(0, 3);
 
   const scrollToCategories = () => {
@@ -43,7 +42,6 @@ function Home() {
 
   return (
     <main className={styles.home}>
-      {/* Hero section */}
       <section className={styles.hero}>
         <div className={styles.heroInner}>
           <div className={styles.heroContent}>
@@ -88,7 +86,6 @@ function Home() {
         </div>
       </section>
 
-      {/* Trust strip */}
       <section className={styles.trust} aria-label="Why shop with us">
         {trustItems.map((item) => (
           <div key={item.title} className={styles.trustItem}>
@@ -114,7 +111,6 @@ function Home() {
         ))}
       </section>
 
-      {/* Categories section */}
       <section id="categories" className={styles.categories}>
         <h2>Shop by category</h2>
         <p className={styles.sectionText}>
@@ -154,10 +150,8 @@ function Home() {
         )}
       </section>
 
-      {/* Featured products */}
       <FeaturedProducts />
 
-      {/* Shopping call-to-action */}
       <section className={styles.callToAction}>
         <h2>Ready to start shopping?</h2>
 

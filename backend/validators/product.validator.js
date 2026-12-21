@@ -22,7 +22,6 @@ export const productBodySchema = z.object({
     .nullish()
     .transform((value) => value ?? ""),
 
-  // DECIMAL(10, 2): up to 99,999,999.99 with two decimals
   price: numberLike("Valid non-negative price is required")
     .pipe(
       z
@@ -43,7 +42,6 @@ export const productBodySchema = z.object({
       .max(2147483647, "Stock is too large"),
   ),
 
-  // Optional. Empty string, null or missing means "no category".
   category_id: z
     .preprocess(
       (value) => (value === "" ? null : value),
@@ -61,8 +59,6 @@ export const productBodySchema = z.object({
 
 export const PRODUCT_SORTS = ["newest", "price_asc", "price_desc"];
 
-// GET /api/products?search=shoe&category=2&sort=price_asc&page=1&limit=12
-// Everything is optional. Without page and limit the full list is returned.
 export const productListQuery = paginationQuery.extend({
   search: z
     .string()

@@ -27,7 +27,6 @@ function ProductReviews({ productId }) {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
-  // Find the current user's review, if one exists.
   const myReview = reviews.find(
     (review) => Number(review.user_id) === Number(user?.id),
   );

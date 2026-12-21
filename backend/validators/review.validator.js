@@ -6,7 +6,6 @@ export const reviewIdParam = idParam("reviewId", "Invalid review ID");
 
 const ratingMessage = "Rating must be an integer from 1 to 5";
 
-// Used for both adding and editing a review.
 export const reviewBodySchema = z.object({
   rating: z
     .number({ error: ratingMessage })

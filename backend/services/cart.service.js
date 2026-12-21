@@ -8,7 +8,6 @@ import {
 import { getProductStock } from "../models/product.model.js";
 import { AppError } from "../utils/AppError.js";
 
-// Get the cart and its total price.
 export const getCart = async (userId) => {
   const items = await getCartByUserId(userId);
 
@@ -20,7 +19,6 @@ export const getCart = async (userId) => {
   };
 };
 
-// Add a product. The new total quantity cannot be above the stock.
 export const addItem = async (userId, { product_id: productId, quantity }) => {
   const product = await getProductStock(productId);
 
@@ -39,7 +37,6 @@ export const addItem = async (userId, { product_id: productId, quantity }) => {
   await addToCart(userId, productId, quantity);
 };
 
-// Set a new quantity for a product that is already in the cart.
 export const changeItemQuantity = async (userId, productId, quantity) => {
   const product = await getProductStock(productId);
 

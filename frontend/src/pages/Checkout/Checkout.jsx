@@ -70,7 +70,6 @@ function Checkout() {
     placeOrder();
   };
 
-  // Success page after the order is placed.
   if (placedOrder) {
     return (
       <main className={styles.checkoutPage}>
@@ -162,7 +161,6 @@ function Checkout() {
         </div>
       ) : (
         <>
-          {/* Progress */}
           <ol className={styles.steps} aria-label="Checkout steps">
             {steps.map((label, index) => {
               const number = index + 1;
@@ -192,7 +190,6 @@ function Checkout() {
 
           <div className={styles.checkoutLayout}>
             <form className={styles.checkoutForm} onSubmit={handleSubmit}>
-              {/* Step 1: Address */}
               {step === 1 && (
                 <>
                   <h2>Delivery address</h2>
@@ -220,7 +217,6 @@ function Checkout() {
                 </>
               )}
 
-              {/* Step 2: Payment */}
               {step === 2 && (
                 <>
                   <h2>Payment method</h2>
@@ -239,7 +235,6 @@ function Checkout() {
                 </>
               )}
 
-              {/* Step 3: Review */}
               {step === 3 && (
                 <>
                   <h2>Review your order</h2>

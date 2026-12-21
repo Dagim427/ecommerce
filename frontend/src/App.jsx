@@ -29,7 +29,6 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
 
-        {/* Private pages */}
         <Route
           path="/cart"
           element={
@@ -63,7 +62,6 @@ function App() {
           }
         />
 
-        {/* Any other address */}
         <Route path="*" element={<NotFound />} />
       </Routes>
       <Footer />

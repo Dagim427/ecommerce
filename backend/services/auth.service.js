@@ -8,13 +8,9 @@ import {
 } from "../models/user.model.js";
 import { AppError } from "../utils/AppError.js";
 
-// A real bcrypt hash of a random text. When the email does not exist we still
-// compare against it, so the answer takes the same time as a real login and
-// nobody can find out which emails are registered by measuring the time.
 const DUMMY_HASH =
   "$2b$12$MMWV6.ZVz2dGNBlORhyEFuMtrSeyanp/Y/YUzgw90YnyrkMItrFfG";
 
-// Create a customer account.
 export const registerUser = async ({ name, email, password }) => {
   const existingUser = await findUserByEmail(email);
 
@@ -34,7 +30,6 @@ export const registerUser = async ({ name, email, password }) => {
       role: "customer",
     };
   } catch (error) {
-    // Two people registered the same email at the same moment.
     if (error.code === "ER_DUP_ENTRY") {
       throw new AppError("Email already registered", 409);
     }
@@ -43,11 +38,9 @@ export const registerUser = async ({ name, email, password }) => {
   }
 };
 
-// Check the password and create a login token.
 export const loginUser = async ({ email, password }) => {
   const user = await findUserByEmail(email);
 
-  // Always run bcrypt, even when the email is unknown (see DUMMY_HASH).
   const isMatch = await bcrypt.compare(password, user?.password ?? DUMMY_HASH);
 
   if (!user || !isMatch) {
@@ -77,7 +70,6 @@ export const loginUser = async ({ email, password }) => {
   };
 };
 
-// Get the logged-in user.
 export const getUserProfile = async (userId) => {
   const user = await findUserById(userId);
 

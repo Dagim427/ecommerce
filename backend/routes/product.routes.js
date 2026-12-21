@@ -20,11 +20,9 @@ import {
 
 const router = express.Router();
 
-// Public routes
 router.get("/", validate({ query: productListQuery }), getProducts);
 router.get("/:id", validate({ params: productIdParam }), getSingleProduct);
 
-// Admin-only routes
 router.post(
   "/upload",
   protect,

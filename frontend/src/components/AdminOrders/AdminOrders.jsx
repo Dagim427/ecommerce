@@ -45,7 +45,6 @@ function AdminOrders() {
     [orders, statusFilter],
   );
 
-  // Update an order's delivery status.
   const updateStatus = async (orderId, status) => {
     setUpdatingId(orderId);
 
@@ -67,7 +66,6 @@ function AdminOrders() {
     }
   };
 
-  // Cancelling needs one more click to confirm.
   const handleStatusChange = (orderId, status) => {
     if (status === "cancelled") {
       setCancelId(orderId);
@@ -77,7 +75,6 @@ function AdminOrders() {
     updateStatus(orderId, status);
   };
 
-  // Update payment status.
   const handlePaymentChange = async (orderId, payment_status) => {
     setUpdatingId(orderId);
 

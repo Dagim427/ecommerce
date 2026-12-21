@@ -15,8 +15,6 @@ export const useCategories = () =>
 const EMPTY_RESULT = { products: [], total: 0 };
 const SEARCH_ERROR = "Could not load products.";
 
-// One page of products for the shop page. It loads again whenever the search,
-// category, sort or page changes.
 export function useProductSearch({ search, category, sort, page, limit }) {
   const fetcher = useCallback(
     () => searchProducts({ search, category, sort, page, limit }),

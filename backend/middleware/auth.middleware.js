@@ -5,7 +5,6 @@ import { getCookie } from "../utils/cookies.js";
 
 const SAFE_METHODS = ["GET", "HEAD", "OPTIONS"];
 
-// Verify the JWT from the httpOnly login cookie.
 export const protect = async (req, res, next) => {
   const token = getCookie(req, AUTH_COOKIE);
 
@@ -15,10 +14,6 @@ export const protect = async (req, res, next) => {
     });
   }
 
-  // CSRF protection. A browser sends the cookie even when another website
-  // makes the request, but another website cannot add a custom header
-  // without our CORS rules allowing it. So every request that changes data
-  // must carry this header (the frontend adds it to every request).
   if (
     !SAFE_METHODS.includes(req.method) &&
     req.headers["x-requested-with"] !== "XMLHttpRequest"
@@ -30,7 +25,6 @@ export const protect = async (req, res, next) => {
 
   let decoded;
 
-  // Only a bad token is a 401 problem.
   try {
     decoded = jwt.verify(token, process.env.JWT_SECRET, {
       algorithms: ["HS256"],
@@ -41,9 +35,6 @@ export const protect = async (req, res, next) => {
     });
   }
 
-  // A database problem here is a server error (500), not a login problem.
-  // Express 5 sends it to the error handler automatically.
-  // Load current user and current role from database
   const user = await findUserById(decoded.id);
 
   if (!user) {
@@ -57,7 +48,6 @@ export const protect = async (req, res, next) => {
   next();
 };
 
-// Admin authorization
 export const adminOnly = (req, res, next) => {
   if (req.user.role !== "admin") {
     return res.status(403).json({

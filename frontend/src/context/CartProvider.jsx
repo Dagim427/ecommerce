@@ -5,7 +5,6 @@ import { CartContext } from "./CartContext";
 import { useAuth } from "./AuthContext";
 import { useToast } from "./ToastContext";
 
-// Ask the backend how many items are in the cart.
 const loadCartCount = async () => {
   const { items } = await getCart();
 
@@ -18,13 +17,10 @@ export function CartProvider({ children }) {
 
   const userId = user?.id ?? null;
 
-  // The count is saved together with the user it belongs to.
-  // This way another user never sees an old number.
   const [cart, setCart] = useState({ userId: null, count: 0 });
 
   const count = isAuthenticated && cart.userId === userId ? cart.count : 0;
 
-  // Reload the number of items in the cart.
   const refreshCart = useCallback(async () => {
     if (!isAuthenticated) return;
 
@@ -35,7 +31,6 @@ export function CartProvider({ children }) {
     }
   }, [isAuthenticated, userId]);
 
-  // Load the count when a user logs in.
   useEffect(() => {
     if (!isAuthenticated) return;
 
@@ -58,7 +53,6 @@ export function CartProvider({ children }) {
     };
   }, [isAuthenticated, userId]);
 
-  // Add one product to the cart. Returns true when it worked.
   const addToCart = async (product, quantity = 1) => {
     try {
       await addCartItem(product.id, quantity);

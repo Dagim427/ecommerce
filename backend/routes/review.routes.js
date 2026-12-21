@@ -18,14 +18,12 @@ import { paginationQuery } from "../validators/pagination.validator.js";
 
 const router = express.Router();
 
-// Public: view reviews
 router.get(
   "/product/:productId",
   validate({ params: reviewProductParam, query: paginationQuery }),
   getProductReviews,
 );
 
-// Logged-in customers: manage their own reviews
 router.post(
   "/product/:productId",
   protect,

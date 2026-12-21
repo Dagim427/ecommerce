@@ -1,7 +1,6 @@
 import * as adminOrderService from "../services/admin.order.service.js";
 import { setPaginationHeaders } from "../utils/pagination.js";
 
-// Get all orders
 export const getAllCustomerOrders = async (req, res) => {
   const { orders, total, pagination } = await adminOrderService.listAllOrders(
     req.validatedQuery,
@@ -16,14 +15,12 @@ export const getAllCustomerOrders = async (req, res) => {
   });
 };
 
-// Get one order
 export const getAdminSingleOrder = async (req, res) => {
   const order = await adminOrderService.getOrderForAdmin(req.params.id);
 
   res.status(200).json(order);
 };
 
-// Change order status
 export const changeOrderStatus = async (req, res) => {
   const status = req.body?.status;
 
@@ -35,7 +32,6 @@ export const changeOrderStatus = async (req, res) => {
   });
 };
 
-// Change payment status
 export const changePaymentStatus = async (req, res) => {
   const paymentStatus = req.body?.payment_status;
 
