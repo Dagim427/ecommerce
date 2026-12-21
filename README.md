@@ -6,11 +6,30 @@ An online store built with React, Node.js, Express and MySQL. Customers shop, ch
 
 > The demo runs on a free server that sleeps when idle. The first visit can take about a minute, and the site shows a message while you wait.
 
-|                                Home                                 |                                Product                                 |
-| :-----------------------------------------------------------------: | :--------------------------------------------------------------------: |
-|  <img src="./screenshot/home.png" alt="Home screen" width="400" />  | <img src="./screenshot/product.png" alt="Product page" width="400" />  |
-|                              **Cart**                               |                               **Admin**                                |
-| <img src="./screenshot/cart.png" alt="Shopping cart" width="400" /> | <img src="./screenshot/admin.png" alt="Admin dashboard" width="400" /> |
+
+
+## Demo accounts
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | `admin@example.com` | `Demo12345` |
+| Customer | `customer@example.com` | `Demo12345` |
+
+
+## Screenshots
+| Home | Product page |
+|---|---|
+| ![Home](./screenshots/home.png) | ![Product](./screenshots/product.png) |
+
+| Cart | Checkout |
+|---|---|
+| ![Cart](./screenshots/cart.png) | ![Checkout](./screenshots/checkout.png) |
+
+| Admin dashboard | Orders |
+|---|---|
+| ![Admin](./screenshots/admin.png) | ![Orders](./screenshots/orders.png) |
+
+
 
 ## What it does
 
@@ -122,9 +141,10 @@ Requests that change data must send `X-Requested-With: XMLHttpRequest`. Protecte
 Online payments, password reset, email notifications and a wishlist.
 
 ## Author
+**Dagim Nega**
 
-**Dagim Nega**, Full-Stack Developer. Available for freelance web projects.
+Full-Stack Developer | React.js | Node.js | Express.js | MySQL
 
 ## License
 
-[MIT](LICENSE)
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
