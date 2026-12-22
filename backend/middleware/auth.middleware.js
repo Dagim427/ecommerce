@@ -2,6 +2,7 @@ import jwt from "jsonwebtoken";
 import { findUserById } from "../models/user.model.js";
 import { AUTH_COOKIE } from "../utils/authCookie.js";
 import { getCookie } from "../utils/cookies.js";
+import { isReadOnlyDemoAdmin } from "../utils/demoAdmin.js";
 
 const SAFE_METHODS = ["GET", "HEAD", "OPTIONS"];
 
@@ -40,6 +41,15 @@ export const protect = async (req, res, next) => {
   if (!user) {
     return res.status(401).json({
       message: "User no longer exists",
+    });
+  }
+
+  if (
+    !SAFE_METHODS.includes(req.method) &&
+    isReadOnlyDemoAdmin(user, process.env.DEMO_ADMIN_EMAIL)
+  ) {
+    return res.status(403).json({
+      message: "The demo admin is read-only",
     });
   }
 
